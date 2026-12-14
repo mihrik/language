@@ -34,6 +34,12 @@ arithmetic_op get_complex_op(const char user_input[])
         op = CTH;
     if (strcmp(user_input, "ln") == 0)
         op = LN;
+    if (strcmp(user_input, "if") == 0)
+        op = IF;
+    if (strcmp(user_input, "while") == 0)
+        op = WHILE;
+    if (strcmp(user_input, "for") == 0)
+        op = FOR;
     return op;
 }
 

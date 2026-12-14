@@ -29,8 +29,16 @@ double calculations (node_t *root, double x_meaning)
         case TH    : return tanh(eval_equation(root->left_child, x_meaning));
         case CTH   : return 1 / tanh(eval_equation(root->left_child, x_meaning));
         case LN    : return log(eval_equation(root->left_child, x_meaning));
-        case ASSGN : return NAN;
-        case OPRTN : return NAN;
+        case ASSGN :
+        case OBR   :
+        case CBR   :
+        case END   :
+        case FIGCBR:
+        case FIGOBR:
+        case IF    :
+        case WHILE :
+        case FOR   :
+        case OPRTN :
         case UKS   : return NAN;
     }
 
@@ -170,9 +178,17 @@ node_t * differentiate_op(const node_t *node, variable var)
         case CH    : return diff_ch(node, var);
         case TH    : return diff_th(node, var);
         case CTH   : return diff_cth(node, var);
-        case LN    : return NULL;
-        case ASSGN : return NULL;
-        case OPRTN : return NULL;
+        case LN    :
+        case OBR   :
+        case CBR   :
+        case FIGCBR:
+        case FIGOBR:
+        case IF    :
+        case WHILE :
+        case FOR   :
+        case END   :
+        case ASSGN :
+        case OPRTN :
         case UKS   : return NULL;
     }
 
@@ -440,6 +456,14 @@ void simplify_operation(node_t **node, int *changes, bool *error)
         case CTH   :
         case COT   : break;
         case ASSGN :
+        case WHILE :
+        case FOR   :
+        case IF    :
+        case CBR   :
+        case OBR   :
+        case FIGOBR:
+        case FIGCBR:
+        case END   :
         case OPRTN :
         case UKS   : *error = true;
     }
@@ -545,6 +569,14 @@ void similar_ops(node_t **node, int *changes, bool *error)
         case LOG   : return;
         case OPRTN :
         case ASSGN :
+        case IF    :
+        case FOR   :
+        case WHILE :
+        case OBR   :
+        case CBR   :
+        case FIGCBR:
+        case FIGOBR:
+        case END   :
         case UKS   : *error = true;
     }
 }

@@ -31,6 +31,9 @@ typedef enum arithmetic_op
     END    = 24,
     FIGCBR = 25,
     FIGOBR = 26,
+    IF     = 27,
+    WHILE  = 28,
+    FOR    = 29,
     UKS = 666
 } arithmetic_op;
 
