@@ -34,9 +34,9 @@ static operation operations[] =
     {.name = "cth"   , .op = CTH   , .latex_f = cth_latex_dump   , .met_in_equation = false},
     {.name = "sh"    , .op = SH    , .latex_f = sh_latex_dump    , .met_in_equation = false},
     {.name = "ch"    , .op = CH    , .latex_f = ch_latex_dump    , .met_in_equation = false},
-    {.name = "ch"    , .op = CH    , .latex_f = ch_latex_dump    , .met_in_equation = false},
-    {.name = "assgn" , .op = ASSGN , .latex_f = NULL             , .met_in_equation = false},
+    {.name = "ln"    , .op = LN    , .latex_f = ch_latex_dump    , .met_in_equation = false},
     {.name = "oprtn" , .op = OPRTN , .latex_f = NULL             , .met_in_equation = false},
+    {.name = "assgn" , .op = ASSGN , .latex_f = NULL             , .met_in_equation = false},
 };
 
 static node_t * substitutions[ENG_ALPHABET_POWER] = {};

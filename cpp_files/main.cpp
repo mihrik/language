@@ -34,9 +34,12 @@ int main(int argc, const char * const argv[])
 
     node_t * root = get_tree(&rd);
     print_html(root, FNAME, PIC_NAME);
-    printf("%d\n", root->value.op);
 
     tree_dtor(root);
+    for (size_t i = 0; i < name_table.size; i++)
+    {
+        free(name_table.names[i]);
+    }
     free_tokens(tokens, strlen(code) + 1);
     free(code);
 

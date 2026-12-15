@@ -129,7 +129,7 @@ int get_arsign(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
     return 1;
 }
 
-int get_end(const char code[], size_t *idx, token_t *tokens, int *tokens_idx) // TODO error_codes
+int get_end(size_t *idx, token_t *tokens, int *tokens_idx) // TODO error_codes
 {
     tokens[*tokens_idx].node = _END;
     tokens[*tokens_idx].start_idx = *idx;
@@ -151,7 +151,7 @@ int get_string(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
             }
             tokens[*tokens_idx].start_idx = *idx;
             arithmetic_op op = get_complex_op(buffer);
-            *idx += ofs;
+            *idx += (size_t)ofs;
             tokens[*tokens_idx].end_idx = *idx;
             free(buffer);
             if (op == UKS)
@@ -186,7 +186,7 @@ token_t * get_tokens(const char *code)
         {
             if (tokens_get_num(code, &idx, tokens, &tokens_idx) == 0)
             {
-                free_tokens(tokens, (int)tokens_idx);
+                free_tokens(tokens, (size_t)tokens_idx);
                 return NULL;
             }
         }
@@ -206,13 +206,13 @@ token_t * get_tokens(const char *code)
         }
         else if (code[idx] == ';')
         {
-            get_end(code, &idx, tokens, &tokens_idx);
+            get_end(&idx, tokens, &tokens_idx);
         }
         else
         {
             if (get_string(code, &idx, tokens, &tokens_idx) != 1)
             {
-                free_tokens(tokens, (int)tokens_idx);
+                free_tokens(tokens, (size_t)tokens_idx);
                 return NULL;
             }
         }

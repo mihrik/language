@@ -28,7 +28,7 @@
 #define _CR                copy_node(node->right_child, NULL)
 #define _CN                copy_node(root, NULL)
 #define _OP                node_ctor(OPRTN, OP, NULL, NULL);
-#define _EQ(node1, node2)  node_ctor(ASSGN, OP, NULL, NULL);
+#define _EQ(node1, node2)  node_ctor(ASSGN, OP, (node1), (node2));
 #define _OBR               node_ctor(OBR, OP, NULL, NULL);
 #define _CBR               node_ctor(CBR, OP, NULL, NULL);
 #define _END               node_ctor(END, OP, NULL, NULL);
