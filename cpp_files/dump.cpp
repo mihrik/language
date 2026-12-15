@@ -16,11 +16,11 @@ typedef struct operation
 
 static operation operations[] =
 {
-    {.name = "add"   , .op = ADD   , .latex_f = add_latex_dump   , .met_in_equation = false},
-    {.name = "sub"   , .op = SUB   , .latex_f = sub_latex_dump   , .met_in_equation = false},
-    {.name = "mul"   , .op = MUL   , .latex_f = mul_latex_dump   , .met_in_equation = false},
-    {.name = "div"   , .op = DIV   , .latex_f = div_latex_dump   , .met_in_equation = false},
-    {.name = "exp"   , .op = EXP   , .latex_f = exp_latex_dump   , .met_in_equation = false},
+    {.name = "+"     , .op = ADD   , .latex_f = add_latex_dump   , .met_in_equation = false},
+    {.name = "-"     , .op = SUB   , .latex_f = sub_latex_dump   , .met_in_equation = false},
+    {.name = "*"     , .op = MUL   , .latex_f = mul_latex_dump   , .met_in_equation = false},
+    {.name = "/"     , .op = DIV   , .latex_f = div_latex_dump   , .met_in_equation = false},
+    {.name = "^"     , .op = EXP   , .latex_f = exp_latex_dump   , .met_in_equation = false},
     {.name = "log"   , .op = LOG   , .latex_f = log_latex_dump   , .met_in_equation = false},
     {.name = "cos"   , .op = COS   , .latex_f = cos_latex_dump   , .met_in_equation = false},
     {.name = "sin"   , .op = SIN   , .latex_f = sin_latex_dump   , .met_in_equation = false},
@@ -35,8 +35,16 @@ static operation operations[] =
     {.name = "sh"    , .op = SH    , .latex_f = sh_latex_dump    , .met_in_equation = false},
     {.name = "ch"    , .op = CH    , .latex_f = ch_latex_dump    , .met_in_equation = false},
     {.name = "ln"    , .op = LN    , .latex_f = ch_latex_dump    , .met_in_equation = false},
-    {.name = "oprtn" , .op = OPRTN , .latex_f = NULL             , .met_in_equation = false},
-    {.name = "assgn" , .op = ASSGN , .latex_f = NULL             , .met_in_equation = false},
+    {.name = "op"    , .op = OPRTN , .latex_f = NULL             , .met_in_equation = false},
+    {.name = "="     , .op = ASSGN , .latex_f = NULL             , .met_in_equation = false},
+    {.name = "OBR!"  , .op = OBR   , .latex_f = NULL             , .met_in_equation = false},
+    {.name = "CBR!"  , .op = CBR   , .latex_f = NULL             , .met_in_equation = false},
+    {.name = "END!"  , .op = END   , .latex_f = NULL             , .met_in_equation = false},
+    {.name = "FIGCBR", .op = FIGCBR, .latex_f = NULL             , .met_in_equation = false},
+    {.name = "FIGOBR", .op = FIGOBR, .latex_f = NULL             , .met_in_equation = false},
+    {.name = "if"    , .op = IF    , .latex_f = NULL             , .met_in_equation = false},
+    {.name = "while" , .op = WHILE , .latex_f = NULL             , .met_in_equation = false},
+    {.name = "for"   , .op = FOR   , .latex_f = NULL             , .met_in_equation = false}
 };
 
 static node_t * substitutions[ENG_ALPHABET_POWER] = {};
@@ -44,7 +52,7 @@ static node_t * substitutions[ENG_ALPHABET_POWER] = {};
 static int pic_num = 0;
 static int node_num = 0;
 
-int print_spears(node_t *root, FILE *png)
+int print_spears(node_t *root, name_table_t name_table, FILE *png)
 {
     node_num++;
 
@@ -55,26 +63,26 @@ int print_spears(node_t *root, FILE *png)
 
     int cur_node = node_num;
 
-    dump_val(png, root);
+    dump_val(png, name_table, root);
 
     if (root->left_child)
     {
         fprintf(png, "node%d -> ", cur_node);
-        print_spears(root->left_child, png);
+        print_spears(root->left_child, name_table, png);
     }
     if (!is_unary(root))
     {
         if (root->right_child)
         {
             fprintf(png, "node%d -> ", cur_node);
-            print_spears(root->right_child, png);
+            print_spears(root->right_child, name_table, png);
         }
     }
 
     return 1;
 }
 
-int prepare_png(node_t *root, const char fname[])
+int prepare_png(node_t *root, name_table_t name_table, const char fname[])
 {
 
     FILE *png = fopen(fname, "w+");
@@ -89,7 +97,7 @@ int prepare_png(node_t *root, const char fname[])
     fprintf(png, "splines=line;\n");
 
     node_num = 0;
-    print_spears(root, png);
+    print_spears(root, name_table, png);
 
     fprintf(png, "}\n");
 
@@ -98,7 +106,7 @@ int prepare_png(node_t *root, const char fname[])
     return 1;
 }
 
-int print_html(node_t *root, const char fname[], const char pic_name[])
+int print_html(node_t *root, name_table_t name_table, const char fname[], const char pic_name[])
 {
     FILE *png = NULL;
     if (pic_num == 0)
@@ -121,7 +129,7 @@ int print_html(node_t *root, const char fname[], const char pic_name[])
     sprintf(png_file_name, "png_files/%s%d.png", pic_name, pic_num);
 
 
-    prepare_png(root, pic_file_name);
+    prepare_png(root, name_table, pic_file_name);
     char system_command[MAX_COMMAND_NAME_LEN] = {};
     sprintf(system_command, "dot %s -Tpng -o %s", pic_file_name, png_file_name);
     system(system_command);
@@ -141,39 +149,15 @@ void dump_num(FILE *png, node_t *root)
 
 #define PRINT_VAR_NODE_(x) {\
     fprintf(png, "node%d [shape=triangle; style = filled; fillcolor = \"#27d921\"; color = \"#000000\";\n", node_num);\
-    fprintf(png, "  label = \"%s\"; ]\n\n", #x);\
+    fprintf(png, "  label = \"%s\"; ]\n\n", x);\
 }
 
-void dump_var(FILE *png, node_t *root)
+void dump_var(FILE *png, node_t *root, name_table_t name_table)
 {
-    switch (root->value.var)
-    {
-        case VAR_X:
-                    {
-                        PRINT_VAR_NODE_(X);
-
-                        break;
-                    }
-        case VAR_Y:
-                    {
-                        PRINT_VAR_NODE_(Y);
-
-                        break;
-                    }
-        case VAR_Z:
-                    {
-                        PRINT_VAR_NODE_(Z);
-
-                        break;
-                    }
-        case UKV  :
-                    {
-                        break;
-                    }
-    }
+    PRINT_VAR_NODE_(name_table.names[root->value.var]);
 }
 
-#undef PRINT_VAR_NODE
+#undef PRINT_VAR_NODE_
 
 void dump_op(FILE *png, node_t *root)
 {
@@ -182,7 +166,7 @@ void dump_op(FILE *png, node_t *root)
 }
 
 
-void dump_val(FILE *png, node_t *root)
+void dump_val(FILE *png, name_table_t name_table, node_t *root)
 {
     switch (root->type)
     {
@@ -194,7 +178,7 @@ void dump_val(FILE *png, node_t *root)
                  }
         case VAR:
                  {
-                    dump_var(png, root);
+                    dump_var(png, root, name_table);
 
                     break;
                  }

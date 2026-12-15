@@ -34,12 +34,6 @@ arithmetic_op get_complex_op(const char user_input[])
         op = CTH;
     if (strcmp(user_input, "ln") == 0)
         op = LN;
-    if (strcmp(user_input, "if") == 0)
-        op = IF;
-    if (strcmp(user_input, "while") == 0)
-        op = WHILE;
-    if (strcmp(user_input, "for") == 0)
-        op = FOR;
     return op;
 }
 
@@ -181,8 +175,81 @@ bool node_is_number(node_t *node, double num)
 
 node_t * get_tree(recursive_descend_t *rd)
 {
-    node_t * node = get_assignment(rd);
+    node_t * node = get_statement(rd);
     return node;
+}
+
+node_t * get_statement(recursive_descend_t *rd)
+{
+    node_t * node = get_if(rd);
+    if (node == NULL)
+    {
+        node = get_assignment(rd);
+        if (node == NULL)
+            return NULL;
+    }
+
+    return node;
+}
+
+node_t * get_if(recursive_descend_t *rd)
+{
+    node_t *op_node = NULL;
+    node_t *cond = NULL;
+    node_t *tasks = NULL;
+
+    if (is_op(rd->tokens, rd->idx, IF))
+    {
+        rd->idx++;
+
+        if (!is_op(rd->tokens, rd->idx, OBR))
+        {
+            syntax_error(rd);
+        }
+        rd->idx++;
+
+        cond = get_add_sub(rd);
+        if (cond == NULL)
+        {
+            syntax_error(rd);
+        }
+
+        if (!is_op(rd->tokens, rd->idx, CBR))
+        {
+            tree_dtor(cond);
+            syntax_error(rd);
+        }
+        rd->idx++;
+
+        if (!is_op(rd->tokens, rd->idx, FIGOBR))
+        {
+            tree_dtor(cond);
+            syntax_error(rd);
+        }
+        rd->idx++;
+
+        tasks = get_statement(rd);
+
+        if (tasks == NULL)
+        {
+            tree_dtor(cond);
+            syntax_error(rd);
+        }
+
+        if (!is_op(rd->tokens, rd->idx, FIGCBR))
+        {
+            tree_dtor(cond);
+            tree_dtor(tasks);
+            syntax_error(rd);
+        }
+        rd->idx++;
+
+        op_node = _OP;
+        op_node->left_child = _IF(cond, tasks);
+        op_node->right_child = get_statement(rd);
+    }
+
+    return op_node;
 }
 
 node_t * get_assignment(recursive_descend_t *rd)
@@ -216,7 +283,7 @@ node_t * get_assignment(recursive_descend_t *rd)
         rd->idx++;
         op_node = _OP;
         op_node->left_child = _EQ(var, expr);
-        op_node->right_child = get_assignment(rd);
+        op_node->right_child = get_statement(rd);
     }
 
     return op_node;
@@ -250,6 +317,8 @@ node_t * get_log(recursive_descend_t *rd)
 #define EXEC_OP_(op) {\
     rd->idx++;\
     \
+    if (!is_op(rd->tokens, rd->idx, OBR))\
+        return NULL;\
     node_t *arg = get_fractions(rd);\
     if (arg == NULL)\
         return NULL;\

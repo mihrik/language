@@ -1,2 +1,6 @@
-y = sin(x);
-svyat = cos(x) + sin(x);
+if (1)
+{
+    I = 17;
+    LOVE = 4;
+    ANN = 2008;
+}

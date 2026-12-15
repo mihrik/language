@@ -11,13 +11,13 @@ const int MAX_OUTPUT_LEN = 500;
 const int ENG_ALPHABET_POWER = 26;
 const int SUBSTITUTION_REASON = 8;
 
-int prepare_png(node_t *root, const char fname[]);
-int print_html(node_t *root, const char fname[], const char pic_name[]);
-int print_spears(node_t *root, FILE *png);
+int prepare_png(node_t *root, name_table_t name_table, const char fname[]);
+int print_html(node_t *root, name_table_t name_table, const char fname[], const char pic_name[]);
+int print_spears(node_t *root, name_table_t name_table, FILE *png);
 void dump_num(FILE *png, node_t *root);
-void dump_var(FILE *png, node_t *root);
+void dump_var(FILE *png, node_t *root, name_table_t name_table);
 void dump_op(FILE *png, node_t *root);
-void dump_val(FILE *png, node_t *root);
+void dump_val(FILE *png, name_table_t name_table, node_t *root);
 void tex_dump_type(FILE *tex, node_t **root);
 void sub_latex_dump(FILE *tex, node_t **root);
 void add_latex_dump(FILE *tex, node_t **root);

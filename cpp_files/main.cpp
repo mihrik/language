@@ -33,7 +33,7 @@ int main(int argc, const char * const argv[])
     rd.tokens = tokens;
 
     node_t * root = get_tree(&rd);
-    print_html(root, FNAME, PIC_NAME);
+    print_html(root, name_table, FNAME, PIC_NAME);
 
     tree_dtor(root);
     for (size_t i = 0; i < name_table.size; i++)
