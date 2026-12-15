@@ -59,7 +59,7 @@ bool allowed_symbol_after_digit(const char *code, int idx)
 
     return finish_symbol || space || fraction || arsign;
 }
-
+// TODO
 int tokens_get_num(const char code[], size_t *idx, token_t *tokens, int *tokens_idx) // TODO error_codes
 {
     int ofs = -1;
@@ -166,7 +166,7 @@ int get_string(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
 
             return 1;
 }
-
+//  errors
 token_t * get_tokens(const char *code)
 {
     size_t idx = 0;

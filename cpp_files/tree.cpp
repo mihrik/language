@@ -182,7 +182,7 @@ bool node_is_number(node_t *node, double num)
 node_t * get_tree(recursive_descend_t *rd)
 {
     node_t * node = get_statement(rd);
-    return node;
+    return node; // TODO error analysis
 }
 
 node_t * get_statement(recursive_descend_t *rd)
@@ -212,27 +212,27 @@ node_t * get_while(recursive_descend_t *rd)
 
         if (!is_op(rd->tokens, rd->idx, OBR))
         {
-            syntax_error(rd);
+            return syntax_error(rd);
         }
         rd->idx++;
 
         cond = get_add_sub(rd);
         if (cond == NULL)
         {
-            syntax_error(rd);
+            return syntax_error(rd);
         }
 
         if (!is_op(rd->tokens, rd->idx, CBR))
         {
             tree_dtor(cond);
-            syntax_error(rd);
+            return syntax_error(rd);
         }
         rd->idx++;
 
         if (!is_op(rd->tokens, rd->idx, FIGOBR))
         {
             tree_dtor(cond);
-            syntax_error(rd);
+            return syntax_error(rd);
         }
         rd->idx++;
 
@@ -241,14 +241,14 @@ node_t * get_while(recursive_descend_t *rd)
         if (tasks == NULL)
         {
             tree_dtor(cond);
-            syntax_error(rd);
+            return syntax_error(rd);
         }
 
         if (!is_op(rd->tokens, rd->idx, FIGCBR))
         {
             tree_dtor(cond);
             tree_dtor(tasks);
-            syntax_error(rd);
+            return syntax_error(rd);
         }
         rd->idx++;
 
@@ -272,27 +272,27 @@ node_t * get_if(recursive_descend_t *rd)
 
         if (!is_op(rd->tokens, rd->idx, OBR))
         {
-            syntax_error(rd);
+            return syntax_error(rd);
         }
         rd->idx++;
 
         cond = get_add_sub(rd);
         if (cond == NULL)
         {
-            syntax_error(rd);
+            return syntax_error(rd);
         }
 
         if (!is_op(rd->tokens, rd->idx, CBR))
         {
             tree_dtor(cond);
-            syntax_error(rd);
+            return syntax_error(rd);
         }
         rd->idx++;
 
         if (!is_op(rd->tokens, rd->idx, FIGOBR))
         {
             tree_dtor(cond);
-            syntax_error(rd);
+            return syntax_error(rd);
         }
         rd->idx++;
 
@@ -301,14 +301,14 @@ node_t * get_if(recursive_descend_t *rd)
         if (tasks == NULL)
         {
             tree_dtor(cond);
-            syntax_error(rd);
+            return syntax_error(rd);
         }
 
         if (!is_op(rd->tokens, rd->idx, FIGCBR))
         {
             tree_dtor(cond);
             tree_dtor(tasks);
-            syntax_error(rd);
+            return syntax_error(rd);
         }
         rd->idx++;
 
@@ -331,7 +331,7 @@ node_t * get_assignment(recursive_descend_t *rd)
         if (!is_op(rd->tokens, rd->idx, ASSGN))
         {
             tree_dtor(var);
-            syntax_error(rd);
+            return syntax_error(rd);
         }
         rd->idx++;
 
@@ -339,14 +339,14 @@ node_t * get_assignment(recursive_descend_t *rd)
         if (expr == NULL)
         {
             tree_dtor(var);
-            syntax_error(rd);
+            return syntax_error(rd);
         }
 
         if (!is_op(rd->tokens, rd->idx, END))
         {
             tree_dtor(var);
             tree_dtor(expr);
-            syntax_error(rd);
+            return syntax_error(rd);
         }
         rd->idx++;
         op_node = _OP;
@@ -360,23 +360,23 @@ node_t * get_assignment(recursive_descend_t *rd)
 node_t * get_log(recursive_descend_t *rd)
 {
     if (!is_op(rd->tokens, rd->idx, OBR))
-        return NULL;
+        return syntax_error(rd);
 
     node_t *base = get_fractions(rd);
     if (base == NULL)
-        return NULL;
+        return syntax_error(rd);
 
     if (!is_op(rd->tokens, rd->idx, OBR))
     {
         tree_dtor(base);
-        return NULL;
+        return syntax_error(rd);
     }
 
     node_t *arg = get_fractions(rd);
     if (arg == NULL)
     {
         tree_dtor(base);
-        return NULL;
+        return syntax_error(rd);
     }
 
     return _LOG(base, arg);
@@ -386,10 +386,10 @@ node_t * get_log(recursive_descend_t *rd)
     rd->idx++;\
     \
     if (!is_op(rd->tokens, rd->idx, OBR))\
-        return NULL;\
+        return syntax_error(rd);\
     node_t *arg = get_fractions(rd);\
     if (arg == NULL)\
-        return NULL;\
+        return syntax_error(rd);\
     \
     return _ ## op(arg);\
 }
@@ -416,7 +416,7 @@ node_t * get_special_operation(recursive_descend_t *rd)
         case TH    : EXEC_OP_(TH);
         case CTH   : EXEC_OP_(CTH);
         case LN    : EXEC_OP_(LN);
-        default    : return NULL;
+        default    : return syntax_error(rd);
     }
 }
 
@@ -443,7 +443,7 @@ node_t * get_variable_rd(recursive_descend_t *rd)
 
     char *name = strndup(start, len);
     if (name == NULL)
-        return NULL;
+        return syntax_error(rd);;
 
     int id = find_name(*rd->names, name);
 
@@ -456,7 +456,7 @@ node_t * get_variable_rd(recursive_descend_t *rd)
         if (rd->names->size >= rd->names->capacity)
         {
             free(name);
-            return NULL;
+            return syntax_error(rd);
         }
 
         id = (int)rd->names->size;
@@ -492,7 +492,7 @@ node_t * get_unary(recursive_descend_t *rd)
         case OP : return get_special_operation(rd);
         case VAR: return get_variable_rd(rd);
         case NUM: return get_num(rd);
-        default : return NULL;
+        default : return syntax_error(rd);
     }
 }
 
@@ -500,7 +500,7 @@ node_t * get_add_sub(recursive_descend_t *rd)
 {
     node_t * left_node = get_mul_div(rd);
     if (left_node == NULL)
-        syntax_error(rd);
+        return syntax_error(rd);
 
     while (is_op(rd->tokens, rd->idx, ADD) || is_op(rd->tokens, rd->idx, SUB))
     {
@@ -511,7 +511,7 @@ node_t * get_add_sub(recursive_descend_t *rd)
         if (right_node == NULL)
         {
             tree_dtor(left_node);
-            syntax_error(rd);
+            return syntax_error(rd);
         }
 
         left_node = node_ctor(op, OP, left_node, right_node);
@@ -524,7 +524,7 @@ node_t * get_mul_div(recursive_descend_t *rd)
 {
     node_t * left_node = get_exp(rd);
     if (left_node == NULL)
-        return NULL;
+        return syntax_error(rd);
 
     while (is_op(rd->tokens, rd->idx, DIV) || is_op(rd->tokens, rd->idx, MUL))
     {
@@ -535,7 +535,7 @@ node_t * get_mul_div(recursive_descend_t *rd)
         if (right_node == NULL)
         {
             tree_dtor(left_node);
-            return NULL;
+            return syntax_error(rd);
         }
 
         left_node = node_ctor(op, OP, left_node, right_node);
@@ -548,7 +548,7 @@ node_t * get_exp(recursive_descend_t *rd)
 {
     node_t *left_node = get_fractions(rd);
     if (left_node == NULL)
-        return NULL;
+        return syntax_error(rd);
 
     if (is_op(rd->tokens, rd->idx, EXP))
     {
@@ -558,7 +558,7 @@ node_t * get_exp(recursive_descend_t *rd)
         if (right_node == NULL)
         {
             tree_dtor(left_node);
-            return NULL;
+            return syntax_error(rd);
         }
 
         left_node = _EXP(left_node, right_node);
@@ -578,12 +578,12 @@ node_t * get_fractions(recursive_descend_t *rd)
         rd->idx++;
         node = get_add_sub(rd);
         if (node == NULL)
-            syntax_error(rd);
+            return syntax_error(rd);
 
         if (!is_op(rd->tokens, rd->idx, CBR))
         {
             tree_dtor(node);
-            syntax_error(rd);
+            return syntax_error(rd);
         }
 
         rd->idx++;
@@ -593,11 +593,31 @@ node_t * get_fractions(recursive_descend_t *rd)
         return get_unary(rd);
 }
 
-[[noreturn]] void syntax_error(recursive_descend_t *rd)
+node_t * syntax_error(recursive_descend_t *rd)
 {
-    int i = -1;
-    i+=1;
-    rd->idx++;
+    rd->tokens[rd->idx].has_error = true;
 
-    exit(0);
+    return NULL;
+}
+
+void create_log(const char code[], token_t token)
+{
+    FILE *fp = fopen("parser.log", "w");
+
+    size_t start_idx = token.start_idx;
+    size_t end_idx   = token.end_idx;
+    size_t code_len = strlen(code);
+
+    for (size_t i = 0; i < code_len; i++)
+    {
+        if (i == start_idx)
+        {
+            fprintf(fp, "<<<");
+        }
+        if (i == end_idx)
+        {
+            fprintf(fp, ">>>");
+        }
+        putc(code[i], fp);
+    }
 }

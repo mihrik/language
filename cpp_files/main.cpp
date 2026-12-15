@@ -33,6 +33,11 @@ int main(int argc, const char * const argv[])
     rd.tokens = tokens;
 
     node_t * root = get_tree(&rd);
+    if (root == NULL)
+    {
+        puts("SVYAT");
+        assert(0);
+    }
     print_html(root, name_table, FNAME, PIC_NAME);
 
     tree_dtor(root);

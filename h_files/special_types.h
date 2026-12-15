@@ -77,6 +77,7 @@ typedef struct token_t
     node_t *node;
     size_t start_idx;
     size_t end_idx;
+    bool has_error;
 } token_t;
 
 typedef struct name_table_t
@@ -84,7 +85,10 @@ typedef struct name_table_t
     char **names;
     size_t size;
     size_t capacity;
+    // TODO type
 } name_table_t;
+
+// TODO stack
 
 typedef struct recursive_descend_t
 {
