@@ -67,10 +67,10 @@ int tokens_get_num(const char code[], size_t *idx, token_t *tokens, int *tokens_
     sscanf(code + *idx, "%lg%n", &num, &ofs);
     tokens[*tokens_idx].node = _NUM(num);
     tokens[*tokens_idx].start_idx = *idx;
-    (*idx) += ofs;
+    (*idx) += (size_t)ofs;
     tokens[*tokens_idx].end_idx = *idx;
     (*tokens_idx)++;
-    if (!allowed_symbol_after_digit(code, *idx))
+    if (!allowed_symbol_after_digit(code, (int)*idx))
         return 0;
 
     return 1;
@@ -186,7 +186,7 @@ token_t * get_tokens(const char *code)
         {
             if (tokens_get_num(code, &idx, tokens, &tokens_idx) == 0)
             {
-                free_tokens(tokens, code_len + 1);
+                free_tokens(tokens, (int)tokens_idx);
                 return NULL;
             }
         }
@@ -212,7 +212,7 @@ token_t * get_tokens(const char *code)
         {
             if (get_string(code, &idx, tokens, &tokens_idx) != 1)
             {
-                free_tokens(tokens, tokens_idx);
+                free_tokens(tokens, (int)tokens_idx);
                 return NULL;
             }
         }

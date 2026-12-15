@@ -19,7 +19,6 @@ bool allowed_symbol_after_digit(const char *code, int idx);
 int tokens_get_num(const char code[], size_t *idx, token_t *tokens, int *tokens_idx);
 int get_figure_bracket(const char code[], size_t *idx, token_t *tokens, int *tokens_idx) ;
 int get_bracket(const char code[], size_t *idx, token_t *tokens, int *tokens_idx);
-int get_bracket(const char code[], size_t *idx, token_t *tokens, int *tokens_idx);
 int get_end(const char code[], size_t *idx, token_t *tokens, int *tokens_idx);
 int get_string(const char code[], size_t *idx, token_t *tokens, int *tokens_idx);
 void free_tokens(token_t *tokens, size_t size);

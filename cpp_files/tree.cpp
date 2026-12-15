@@ -43,6 +43,12 @@ arithmetic_op get_complex_op(const char user_input[])
     return op;
 }
 
+bool is_op(const token_t *tokens, int idx, arithmetic_op op)
+{
+    const node_t *node = tokens[idx].node;
+    return node != NULL && node->type == OP && node->value.op == op;
+}
+
 node_t * node_ctor(double value, type_t type, node_t *left_child, node_t *right_child)
 {
     node_t *tmp = (node_t *) calloc(1, sizeof(node_t));
@@ -71,8 +77,6 @@ node_t * node_ctor(double value, type_t type, node_t *left_child, node_t *right_
 
 int tree_dtor(node_t *root)
 {
-    assert(root);
-
     if (root == NULL)
         return 0;
 
@@ -175,147 +179,250 @@ bool node_is_number(node_t *node, double num)
 //                                 RECURSIVE DESCENT
 //----------------------------------------------------------------------------------------------------
 
-node_t * get_tree(const char *str)
+node_t * get_tree(recursive_descend_t *rd)
 {
-    int idx = 0;
-    node_t * node = get_assignment(str, &idx);
-    if (str[idx] != '$')
-        syntax_error(str, -1);
-
-    idx++;
+    node_t * node = get_assignment(rd);
     return node;
 }
 
-node_t * get_log(const char *str, int *idx)
+node_t * get_assignment(recursive_descend_t *rd)
 {
-    node_t *left_child = get_fractions(str, idx);
+    node_t *op_node = NULL;
+    node_t *var = NULL;
+    node_t *expr = NULL;
 
-    if (str[*idx] != '(')
-        syntax_error(str, *idx);
+    if ((var = get_variable_rd(rd)) != NULL)
+    {
+        if (!is_op(rd->tokens, rd->idx, ASSGN))
+        {
+            tree_dtor(var);
+            syntax_error(rd);
+        }
+        rd->idx++;
 
-    node_t *right_child = get_fractions(str, idx);
+        expr = get_add_sub(rd);
+        if (expr == NULL)
+        {
+            tree_dtor(var);
+            syntax_error(rd);
+        }
 
-    return _LOG(left_child, right_child);
+        if (!is_op(rd->tokens, rd->idx, END))
+        {
+            tree_dtor(var);
+            tree_dtor(expr);
+            syntax_error(rd);
+        }
+        rd->idx++;
+        op_node = _OP;
+        op_node->left_child = _EQ(var, expr);
+        op_node->right_child = get_assignment(rd);
+    }
+
+    return op_node;
 }
 
-node_t * get_special_operation(const char *str, int *idx)
+node_t * get_log(recursive_descend_t *rd)
 {
-    arithmetic_op complex_op = get_complex_op(str + *idx);
+    if (!is_op(rd->tokens, rd->idx, OBR))
+        return NULL;
 
-    switch (complex_op)
+    node_t *base = get_fractions(rd);
+    if (base == NULL)
+        return NULL;
+
+    if (!is_op(rd->tokens, rd->idx, OBR))
     {
-        case LOG   : *idx += 3; return get_log(str, idx);
-        case COS   : *idx += 3; return _COS(get_fractions(str, idx));
-        case SIN   : *idx += 3; return _SIN(get_fractions(str, idx));
-        case TAN   : *idx += 3; return _TAN(get_fractions(str, idx));
-        case COT   : *idx += 3; return _COT(get_fractions(str, idx));
-        case ARCSIN: *idx += 6; return _ARCSIN(get_fractions(str, idx));
-        case ARCCOS: *idx += 6; return _ARCCOS(get_fractions(str, idx));
-        case ARCTAN: *idx += 6; return _ARCTAN(get_fractions(str, idx));
-        case ARCCOT: *idx += 6; return _ARCCOT(get_fractions(str, idx));
-        case CH    : *idx += 2; return _CH(get_fractions(str, idx));
-        case SH    : *idx += 2; return _SH(get_fractions(str, idx));
-        case TH    : *idx += 2; return _TH(get_fractions(str, idx));
-        case CTH   : *idx += 3; return _CTH(get_fractions(str, idx));
-        case LN    : *idx += 2; return _LN(get_fractions(str, idx));
+        tree_dtor(base);
+        return NULL;
+    }
+
+    node_t *arg = get_fractions(rd);
+    if (arg == NULL)
+    {
+        tree_dtor(base);
+        return NULL;
+    }
+
+    return _LOG(base, arg);
+}
+
+#define EXEC_OP_(op) {\
+    rd->idx++;\
+    \
+    node_t *arg = get_fractions(rd);\
+    if (arg == NULL)\
+        return NULL;\
+    \
+    return _ ## op(arg);\
+}
+
+node_t * get_special_operation(recursive_descend_t *rd)
+{
+    node_t *node = rd->tokens[rd->idx].node;
+    if (node == NULL || node->type != OP)
+        return NULL;
+
+    switch (rd->tokens[rd->idx].node->value.op)
+    {
+        case LOG   : rd->idx++; return get_log(rd);
+        case COS   : EXEC_OP_(COS);
+        case SIN   : EXEC_OP_(SIN);
+        case TAN   : EXEC_OP_(TAN);
+        case COT   : EXEC_OP_(COT);
+        case ARCSIN: EXEC_OP_(ARCSIN);
+        case ARCCOS: EXEC_OP_(ARCCOS);
+        case ARCTAN: EXEC_OP_(ARCTAN);
+        case ARCCOT: EXEC_OP_(ARCCOT);
+        case CH    : EXEC_OP_(CH);
+        case SH    : EXEC_OP_(SH);
+        case TH    : EXEC_OP_(TH);
+        case CTH   : EXEC_OP_(CTH);
+        case LN    : EXEC_OP_(LN);
         default    : return NULL;
     }
 }
 
-node_t * get_variable_rd(const char *str, int *idx)
+#undef EXEC_OP_
+
+int find_name(name_table_t name_table, const char *name)
 {
-    if (str[*idx] == 'x')
+    for (size_t i = 0; i < name_table.size; i++)
     {
-        (*idx)++;
-        return _VAR(VAR_X);
-    }
-    if (str[*idx] == 'y')
-    {
-        (*idx)++;
-        return _VAR(VAR_Y);
-    }
-    if (str[*idx] == 'z')
-    {
-        (*idx)++;
-        return _VAR(VAR_Z);
+        if (strcmp(name, name_table.names[i]) == 0)
+            return (int)i;
     }
 
-    return NULL;
+    return -1;
 }
 
-node_t * get_num(const char *str, int *idx)
+node_t * get_variable_rd(recursive_descend_t *rd)
 {
-    double val = 0;
-    int begin_idx = *idx;
+    token_t token = rd->tokens[rd->idx];
+    if (token.node == NULL || token.node->type != VAR)
+        return NULL;
+    const char *start = rd->code + token.start_idx;
+    size_t len = token.end_idx - token.start_idx;
 
-    while ('0' <= str[*idx] && str[*idx] <= '9')
+    char *name = strndup(start, len);
+    if (name == NULL)
+        return NULL;
+
+    int id = find_name(*rd->names, name);
+
+    if (id >= 0)
     {
-        val = val * 10 + str[*idx] - '0';
-        (*idx)++;
+        free(name);
     }
-
-    if (begin_idx == *idx)
-        syntax_error(str, *idx);
-
-    if (str[*idx] == '.')
+    else
     {
-        (*idx)++;
-        int exp = 0;
-        double tail = 0;
-        while ('0' <= str[*idx] && str[*idx] <= '9')
+        if (rd->names->size >= rd->names->capacity)
         {
-            tail = tail * 10 + str[*idx] - '0';
-            (*idx)++;
-            exp++;
+            free(name);
+            return NULL;
         }
-        if (exp == 0)
-            syntax_error(str, *idx);
 
-        val = val + tail * pow(10, -exp);
+        id = (int)rd->names->size;
+        rd->names->names[rd->names->size++] = name;
     }
 
-    return _NUM(val);
+    rd->idx++;
+    return _VAR(id);
 }
 
-node_t * get_unary(const char *str, int *idx)
+node_t * get_num(recursive_descend_t *rd)
 {
-    node_t *node = get_special_operation(str, idx);
-    if (node != NULL)
-        return node;
+    node_t *node = rd->tokens[rd->idx].node;
 
-    node = get_variable_rd(str, idx);
-    if (node != NULL)
-        return node;
+    if (node == NULL || node->type != NUM)
+        return NULL;
 
-    return get_num(str, idx);
+    node_t *res = copy_node(node, NULL);
+    if (res != NULL)
+        rd->idx++;
+
+    return res;
 }
 
-node_t * get_add_sub(const char *str, int *idx)
+node_t * get_unary(recursive_descend_t *rd)
 {
-    node_t * left_node = get_mul_div(str, idx);
+    node_t *node = rd->tokens[rd->idx].node;
+    if (node == NULL)
+        return NULL;
 
-    while (str[*idx] == '+' || str[*idx] == '-')
+    switch (node->type)
     {
-        int op = str[*idx];
-        (*idx)++;
-        node_t * right_node = get_mul_div(str, idx);
-        if (op == '+')
-            left_node = _ADD(left_node, right_node);
-        else
-            left_node = _SUB(left_node, right_node);
+        case OP : return get_special_operation(rd);
+        case VAR: return get_variable_rd(rd);
+        case NUM: return get_num(rd);
+        default : return NULL;
+    }
+}
+
+node_t * get_add_sub(recursive_descend_t *rd)
+{
+    node_t * left_node = get_mul_div(rd);
+    if (left_node == NULL)
+        syntax_error(rd);
+
+    while (is_op(rd->tokens, rd->idx, ADD) || is_op(rd->tokens, rd->idx, SUB))
+    {
+        arithmetic_op op = rd->tokens[rd->idx].node->value.op;
+        rd->idx++;
+
+        node_t *right_node = get_mul_div(rd);
+        if (right_node == NULL)
+        {
+            tree_dtor(left_node);
+            syntax_error(rd);
+        }
+
+        left_node = node_ctor(op, OP, left_node, right_node);
     }
 
     return left_node;
 }
 
-node_t * get_exp(const char *str, int *idx)
+node_t * get_mul_div(recursive_descend_t *rd)
 {
-    node_t *left_node = get_fractions(str, idx);
+    node_t * left_node = get_exp(rd);
+    if (left_node == NULL)
+        return NULL;
 
-    while (str[*idx] == '^')
+    while (is_op(rd->tokens, rd->idx, DIV) || is_op(rd->tokens, rd->idx, MUL))
     {
-        (*idx)++;
-        node_t * right_node = get_fractions(str, idx);
+        arithmetic_op op = rd->tokens[rd->idx].node->value.op;
+        rd->idx++;
+
+        node_t * right_node = get_exp(rd);
+        if (right_node == NULL)
+        {
+            tree_dtor(left_node);
+            return NULL;
+        }
+
+        left_node = node_ctor(op, OP, left_node, right_node);
+    }
+
+    return left_node;
+}
+
+node_t * get_exp(recursive_descend_t *rd)
+{
+    node_t *left_node = get_fractions(rd);
+    if (left_node == NULL)
+        return NULL;
+
+    if (is_op(rd->tokens, rd->idx, EXP))
+    {
+        rd->idx++;
+
+        node_t * right_node = get_exp(rd);
+        if (right_node == NULL)
+        {
+            tree_dtor(left_node);
+            return NULL;
+        }
 
         left_node = _EXP(left_node, right_node);
     }
@@ -323,84 +430,37 @@ node_t * get_exp(const char *str, int *idx)
     return left_node;
 }
 
-node_t * get_mul_div(const char *str, int *idx)
-{
-    node_t * left_node = get_exp(str, idx);
 
-    while (str[*idx] == '*' || str[*idx] == '/')
-    {
-        int op = str[*idx];
-        (*idx)++;
-        node_t * right_node = get_exp(str, idx);
-        if (op == '*')
-            left_node = _MUL(left_node, right_node);
-        else
-            left_node = _DIV(left_node, right_node);
-    }
 
-    return left_node;
-}
-
-node_t * get_assignment(const char *str, int *idx)
-{
-    node_t *node = _OP;
-    int begin_idx = *idx;
-    node_t *var = get_variable_rd(str, idx);
-    if (str[*idx] == '=')
-    {
-        (*idx)++;
-        node_t *right_node = get_add_sub(str, idx);
-        node->left_child = var;
-        node->right_child = right_node;
-    }
-    if (*idx == begin_idx)
-        syntax_error(str, *idx);
-
-    return node;
-}
-
-node_t * get_fractions(const char *str, int *idx)
+node_t * get_fractions(recursive_descend_t *rd)
 {
     node_t * node = NULL;
 
-    if (str[*idx] == '(')
+    if (is_op(rd->tokens, rd->idx, OBR))
     {
-        (*idx)++;
-        node = get_add_sub(str, idx);
-        if (str[*idx] != ')')
-            syntax_error(str, *idx);
+        rd->idx++;
+        node = get_add_sub(rd);
+        if (node == NULL)
+            syntax_error(rd);
 
-        (*idx)++;
+        if (!is_op(rd->tokens, rd->idx, CBR))
+        {
+            tree_dtor(node);
+            syntax_error(rd);
+        }
+
+        rd->idx++;
         return node;
     }
     else
-        return get_unary(str, idx);
+        return get_unary(rd);
 }
 
-[[noreturn]] void syntax_error(const char *str, int idx)
+[[noreturn]] void syntax_error(recursive_descend_t *rd)
 {
     int i = -1;
+    i+=1;
+    rd->idx++;
 
-    if (idx == -1)
-    {
-        PRINT_COLOR(RED_, "ABSENCE OF THE '$' sign in equation\n");
-    }
-    else
-    {
-        do
-        {
-            i++;
-
-            if (i == idx-1)
-            {
-                PRINT_COLOR(EXTRA_RED_, "%c", str[i]);
-            }
-            else
-            {
-                printf("%c", str[i]);
-            }
-        } while (str[i] != '$');
-    }
-    putchar('\n');
     exit(0);
 }

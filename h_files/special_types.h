@@ -3,6 +3,8 @@
 
 #include <stdio.h>
 
+const int MAX_NAMES_QUANTITY = 30;
+
 typedef enum arithmetic_op
 {
     ADD    = 1,
@@ -76,5 +78,20 @@ typedef struct token_t
     size_t start_idx;
     size_t end_idx;
 } token;
+
+typedef struct name_table_t
+{
+    char **names;
+    size_t size;
+    size_t capacity;
+} name_table_t;
+
+typedef struct recursive_descend_t
+{
+    token_t *tokens;
+    const char *code;
+    int idx;
+    name_table_t *names;
+} recursive_descend_t;
 
 #endif

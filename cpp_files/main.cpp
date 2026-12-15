@@ -13,18 +13,31 @@ int main(int argc, const char * const argv[])
         PRINT_COLOR(EXTRA_RED_, "WRONG ARGC QUANTITY\n");
         return -1;
     }
+
+    recursive_descend_t rd = {};
+    char *names[MAX_NAMES_QUANTITY] = {};
+    name_table_t name_table = {.names = names, .size = 0, .capacity = MAX_NAMES_QUANTITY};
+    rd.names = &name_table;
+
     char *code = read_code(argv[1]);
     if (code == NULL)
     {
         PRINT_COLOR(EXTRA_RED_, "WRONG FILE NAME\n");
         return -1;
     }
+    rd.code = code;
 
-    node_t * root = get_tree(code);
+    token_t *tokens = get_tokens(code);
+    if (tokens == NULL)
+        return -1;
+    rd.tokens = tokens;
+
+    node_t * root = get_tree(&rd);
     print_html(root, FNAME, PIC_NAME);
     printf("%d\n", root->value.op);
 
     tree_dtor(root);
+    free_tokens(tokens, strlen(code) + 1);
     free(code);
 
     return 0;

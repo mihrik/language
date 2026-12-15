@@ -1,1 +1,2 @@
-y=sin(x)$
+y = sin(x);
+svyat = cos(x) + sin(x);
