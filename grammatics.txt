@@ -1,5 +1,7 @@
 get_tree              ::= get_asignment
-get_assignment        ::= [get_variable_rd '=' get_add_sub ';']+
+get_while             ::= 'while' '(' get_add_sub ')' '{' get_statement '}' [get_statement]*
+get_if                ::= 'if' '(' get_add_sub ')' '{' get_statement '}' [get_statement]*
+get_assignment        ::= [get_variable_rd '=' get_add_sub ';'] [get_statement]*
 get_add_sub           ::= get_mul_div {['+''-'] get_mul_div}*
 get_mul_div           ::= get_exp {['*''/'] get_exp}*
 get_exp               ::= get_fractions {['^'] get_fractions}*
