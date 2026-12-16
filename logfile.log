@@ -1,12 +1,9 @@
 live = 10;
 I = 12;
-while (I + live)
+<<<for>>> (i = 0; 10 - i; i = i + 1)
 {
-    I = 17;
-    LOVE = 4;
-    ANN = 2008;
-    GAY_DOC = 200;
+    ANN = I + live;
 }
 
 gay = 300;
-svyat = cos(gay);<<<@>>>
+svyat = cos(gay);

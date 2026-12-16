@@ -34,5 +34,6 @@ node_t * get_while(recursive_descend_t *rd);
 void create_log(const char code[], token_t *tokens);
 int find_bad_token(token_t *tokens);
 void free_table(name_table_t *table);
+node_t * get_for(recursive_descend_t *rd);
 
 #endif

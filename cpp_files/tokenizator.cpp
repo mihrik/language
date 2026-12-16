@@ -166,7 +166,7 @@ int get_string(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
 
             return 1;
 }
-//  TODO errors
+
 token_t * get_tokens(const char *code, bool *has_error)
 {
     size_t idx = 0;

@@ -2,6 +2,7 @@
 #define SPECIAL_TYPES_H
 
 #include <stdio.h>
+#include "stack.h"
 
 const int MAX_NAMES_QUANTITY = 30;
 
@@ -80,12 +81,19 @@ typedef struct token_t
     bool has_error;
 } token_t;
 
+typedef enum table_type
+{
+    IF_TYPE   = 1,
+    FUNC_TYPE = 2,
+    GLOBAL    = 3
+} table_type;
+
 typedef struct name_table_t
 {
     char **names;
     size_t size;
     size_t capacity;
-    // TODO type
+    table_type type;
 } name_table_t;
 
 // TODO stack
