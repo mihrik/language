@@ -166,8 +166,8 @@ int get_string(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
 
             return 1;
 }
-//  errors
-token_t * get_tokens(const char *code)
+//  TODO errors
+token_t * get_tokens(const char *code, bool *has_error)
 {
     size_t idx = 0;
     int tokens_idx = 0;
@@ -186,8 +186,11 @@ token_t * get_tokens(const char *code)
         {
             if (tokens_get_num(code, &idx, tokens, &tokens_idx) == 0)
             {
-                free_tokens(tokens, (size_t)tokens_idx);
-                return NULL;
+                tokens[tokens_idx].start_idx = idx;
+                tokens[tokens_idx].end_idx = idx + 1;
+                tokens[tokens_idx].has_error = true;
+                *has_error = true;
+                return tokens;
             }
         }
         else if (code[idx] == ')' || code[idx] == '(')
@@ -212,8 +215,11 @@ token_t * get_tokens(const char *code)
         {
             if (get_string(code, &idx, tokens, &tokens_idx) != 1)
             {
-                free_tokens(tokens, (size_t)tokens_idx);
-                return NULL;
+                tokens[tokens_idx].has_error = true;
+                tokens[tokens_idx].start_idx = idx;
+                tokens[tokens_idx].end_idx = idx + 1;
+                *has_error = true;
+                return tokens;
             }
         }
         SKIP_;
@@ -224,8 +230,13 @@ token_t * get_tokens(const char *code)
 
 void free_tokens(token_t *tokens, size_t size)
 {
+    if (tokens == NULL)
+        return;
     for (size_t i = 0; i < size; i++)
-        tree_dtor(tokens[i].node);
+    {
+        if (tokens[i].node != NULL)
+            tree_dtor(tokens[i].node);
+    }
 
     free(tokens);
 }

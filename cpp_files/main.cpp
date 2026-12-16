@@ -27,15 +27,22 @@ int main(int argc, const char * const argv[])
     }
     rd.code = code;
 
-    token_t *tokens = get_tokens(code);
-    if (tokens == NULL)
+    bool has_error = false;
+    token_t *tokens = get_tokens(code, &has_error);
+    if (has_error)
+    {
+        PRINT_COLOR(EXTRA_RED_, "ОШИБКА ТОКЕНИЗАЦИИ, ДЛЯ ДОПОЛНИТЕЛЬНОЙ ИНФОРМАЦИИ ПОСМОТРИТЕ logfile.log\n");
+        create_log(code, tokens);
+        free_tokens(tokens, strlen(code) + 1);
+        free(code);
         return -1;
+    }
     rd.tokens = tokens;
 
     node_t * root = get_tree(&rd);
     if (root == NULL)
     {
-        PRINT_COLOR(EXTRA_RED_, "ОШИБКА ПАРСИНГА, ДЛЯ ДОПОЛНИТЕЛЬНОЙ ИНФОРМАЦИИ ПОСМОТРИТЕ parser.log\n");
+        PRINT_COLOR(EXTRA_RED_, "ОШИБКА ПАРСИНГА, ДЛЯ ДОПОЛНИТЕЛЬНОЙ ИНФОРМАЦИИ ПОСМОТРИТЕ logfile.log\n");
         create_log(code, tokens);
         free_table(&name_table);
         free_tokens(tokens, strlen(code) + 1);

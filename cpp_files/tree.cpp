@@ -625,7 +625,7 @@ node_t * syntax_error(recursive_descend_t *rd)
 
 void create_log(const char code[], token_t *tokens)
 {
-    FILE *fp = fopen("parser.log", "w");
+    FILE *fp = fopen("logfile.log", "w");
 
     token_t token = tokens[find_bad_token(tokens)];
 
@@ -633,22 +633,33 @@ void create_log(const char code[], token_t *tokens)
     size_t end_idx   = token.end_idx;
     size_t code_len = strlen(code);
 
-    for (size_t i = 0; i < code_len; i++)
+    if (end_idx != 0 || start_idx != 0)
     {
-        if (i == start_idx)
+        for (size_t i = 0; i < code_len; i++)
         {
-            fprintf(fp, "<<<");
+            if (i == start_idx)
+            {
+                fprintf(fp, "<<<");
+            }
+            if (i == end_idx)
+            {
+                fprintf(fp, ">>>");
+            }
+            putc(code[i], fp);
         }
-        if (i == end_idx)
+
+        if (end_idx == code_len)
         {
             fprintf(fp, ">>>");
         }
-        putc(code[i], fp);
     }
-
-    if (end_idx == code_len)
+    else
     {
-        fprintf(fp, ">>>");
+        for (size_t i = 0; i < code_len; i++)
+        {
+            putc(code[i], fp);
+        }
+        fprintf(fp, "<<<>>>");
     }
 
     fclose(fp);

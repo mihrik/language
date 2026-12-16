@@ -14,7 +14,7 @@
 long get_file_size(const char *name);
 char * read_code(const char *name);
 void skip_spaces(const char *code, size_t *idx);
-token_t * get_tokens(const char *code);
+token_t * get_tokens(const char *code, bool *has_error);
 bool allowed_symbol_after_digit(const char *code, int idx);
 int tokens_get_num(const char code[], size_t *idx, token_t *tokens, int *tokens_idx);
 int get_figure_bracket(const char code[], size_t *idx, token_t *tokens, int *tokens_idx) ;
