@@ -35,6 +35,7 @@ int main(int argc, const char * const argv[])
     node_t * root = get_tree(&rd);
     if (root == NULL)
     {
+        PRINT_COLOR(EXTRA_RED_, "ОШИБКА ПАРСИНГА, ДЛЯ ДОПОЛНИТЕЛЬНОЙ ИНФОРМАЦИИ ПОСМОТРИТЕ parser.log\n");
         create_log(code, tokens);
         free_table(&name_table);
         free_tokens(tokens, strlen(code) + 1);

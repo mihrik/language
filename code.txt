@@ -3,7 +3,7 @@ I = 12;
 while (I + live)
 {
     I = 17;
-    LOVE = 4;}
+    LOVE = 4;
     ANN = 2008;
     GAY_DOC = 200;
 }

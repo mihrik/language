@@ -186,6 +186,7 @@ node_t * get_tree(recursive_descend_t *rd)
     if (rd->has_error || rd->tokens[rd->idx].node != NULL)
     {
         tree_dtor(node);
+        return syntax_error(rd);
     }
 
     return node;
