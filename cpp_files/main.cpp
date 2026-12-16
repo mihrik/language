@@ -36,6 +36,7 @@ int main(int argc, const char * const argv[])
     if (root == NULL)
     {
         create_log(code, tokens);
+        free_table(&name_table);
         free_tokens(tokens, strlen(code) + 1);
         free(code);
         return -1;

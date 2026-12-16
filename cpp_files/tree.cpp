@@ -182,7 +182,13 @@ bool node_is_number(node_t *node, double num)
 node_t * get_tree(recursive_descend_t *rd)
 {
     node_t * node = get_statement(rd);
-    return node; // TODO error analysis
+
+    if (rd->has_error || rd->tokens[rd->idx].node != NULL)
+    {
+        tree_dtor(node);
+    }
+
+    return node;
 }
 
 node_t * get_statement(recursive_descend_t *rd)
@@ -639,6 +645,11 @@ void create_log(const char code[], token_t *tokens)
         putc(code[i], fp);
     }
 
+    if (end_idx == code_len)
+    {
+        fprintf(fp, ">>>");
+    }
+
     fclose(fp);
 }
 
@@ -649,4 +660,15 @@ int find_bad_token(token_t *tokens)
         i++;
 
     return i;
+}
+
+void free_table(name_table_t *table)
+{
+    for (size_t i = 0; i < table->size; i++)
+    {
+        free(table->names[i]);
+        table->names[i] = NULL;
+    }
+
+    table->size = 0;
 }
