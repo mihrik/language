@@ -96,6 +96,7 @@ typedef struct recursive_descend_t
     const char *code;
     int idx;
     name_table_t *names;
+    bool has_error;
 } recursive_descend_t;
 
 #endif

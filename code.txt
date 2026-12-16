@@ -1,6 +1,6 @@
 live = 10;
 I = 12;
-while (I + live)
+while (I ++ live)
 {
     I = 17;
     LOVE = 4;

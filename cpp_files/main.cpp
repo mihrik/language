@@ -35,8 +35,11 @@ int main(int argc, const char * const argv[])
     node_t * root = get_tree(&rd);
     if (root == NULL)
     {
-        puts("SVYAT");
-        assert(0);
+        create_log(code, tokens);
+        free_tokens(tokens, strlen(code) + 1);
+        free(code);
+        return -1;
+
     }
     print_html(root, name_table, FNAME, PIC_NAME);
 

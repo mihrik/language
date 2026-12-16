@@ -255,6 +255,11 @@ node_t * get_while(recursive_descend_t *rd)
         op_node = _OP;
         op_node->left_child = _WHILE(cond, tasks);
         op_node->right_child = get_statement(rd);
+        if (rd->has_error)
+        {
+            tree_dtor(op_node);
+            return NULL;
+        }
     }
 
     return op_node;
@@ -315,6 +320,11 @@ node_t * get_if(recursive_descend_t *rd)
         op_node = _OP;
         op_node->left_child = _IF(cond, tasks);
         op_node->right_child = get_statement(rd);
+        if (rd->has_error)
+        {
+            tree_dtor(op_node);
+            return NULL;
+        }
     }
 
     return op_node;
@@ -352,6 +362,11 @@ node_t * get_assignment(recursive_descend_t *rd)
         op_node = _OP;
         op_node->left_child = _EQ(var, expr);
         op_node->right_child = get_statement(rd);
+        if (rd->has_error)
+        {
+            tree_dtor(op_node);
+            return NULL;
+        }
     }
 
     return op_node;
@@ -596,13 +611,16 @@ node_t * get_fractions(recursive_descend_t *rd)
 node_t * syntax_error(recursive_descend_t *rd)
 {
     rd->tokens[rd->idx].has_error = true;
+    rd->has_error = true;
 
     return NULL;
 }
 
-void create_log(const char code[], token_t token)
+void create_log(const char code[], token_t *tokens)
 {
     FILE *fp = fopen("parser.log", "w");
+
+    token_t token = tokens[find_bad_token(tokens)];
 
     size_t start_idx = token.start_idx;
     size_t end_idx   = token.end_idx;
@@ -620,4 +638,15 @@ void create_log(const char code[], token_t token)
         }
         putc(code[i], fp);
     }
+
+    fclose(fp);
+}
+
+int find_bad_token(token_t *tokens)
+{
+    int i = 0;
+    while (tokens[i].has_error != true)
+        i++;
+
+    return i;
 }

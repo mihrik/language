@@ -31,6 +31,7 @@ node_t * get_special_operation(recursive_descend_t *rd);
 node_t * get_if(recursive_descend_t *rd);
 node_t * get_statement(recursive_descend_t *rd);
 node_t * get_while(recursive_descend_t *rd);
-void create_log(const char code[], token_t token);
+void create_log(const char code[], token_t *tokens);
+int find_bad_token(token_t *tokens);
 
 #endif
