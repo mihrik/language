@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include "stack.h"
+#include "name_table.h"
 
 const int MAX_NAMES_QUANTITY = 30;
 
@@ -37,6 +38,9 @@ typedef enum arithmetic_op
     IF     = 27,
     WHILE  = 28,
     FOR    = 29,
+    DEF    = 30,
+    CALL   = 31,
+    RET    = 32,
     UKS = 666
 } arithmetic_op;
 
@@ -80,23 +84,6 @@ typedef struct token_t
     size_t end_idx;
     bool has_error;
 } token_t;
-
-typedef enum table_type
-{
-    IF_TYPE   = 1,
-    FUNC_TYPE = 2,
-    GLOBAL    = 3
-} table_type;
-
-typedef struct name_table_t
-{
-    char **names;
-    size_t size;
-    size_t capacity;
-    table_type type;
-} name_table_t;
-
-// TODO stack
 
 typedef struct recursive_descend_t
 {

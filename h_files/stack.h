@@ -6,18 +6,18 @@
 #include <math.h>
 #include "colors.h"
 #include <stdbool.h>
+#include "name_table.h"
 
-
-typedef int stack_elem_t;
+typedef name_table_t stack_elem_t;
 #define deb_spec "%d"
-const stack_elem_t POISON = 0x12345678;
-const stack_elem_t LEFT_CANARY = 0xEDA | 0x40A0B000;
-const stack_elem_t RIGHT_CANARY = 0xEDA | 0x40A0B000;
+const stack_elem_t POISON = {};
+// const stack_elem_t LEFT_CANARY = 0xEDA | 0x40A0B000;
+// const stack_elem_t RIGHT_CANARY = 0xEDA | 0x40A0B000;
 const size_t MAX_CAPACITY = 10000;
 
-#define STACK_ON_DEBUG
-#define CANARY_DEBUG_ON
-#define HASH_DEBUG_ON
+// #define STACK_ON_DEBUG
+// #define CANARY_DEBUG_ON
+// #define HASH_DEBUG_ON
 
 typedef enum error_codes
 {

@@ -32,6 +32,8 @@
 #define _IF(node1, node2)   node_ctor(IF, OP, (node1), (node2));
 #define _WHILE(node1, node2)node_ctor(WHILE, OP, (node1), (node2))
 #define _FOR(node1, node2)  node_ctor(FOR, OP, (node1), (node2));
+#define _DEF(node1, node2)  node_ctor(DEF, OP, (node1), (node2));
+#define _RET(node)          node_ctor(RET, OP, (node), NULL)
 #define _OBR                node_ctor(OBR, OP, NULL, NULL);
 #define _CBR                node_ctor(CBR, OP, NULL, NULL);
 #define _END                node_ctor(END, OP, NULL, NULL);

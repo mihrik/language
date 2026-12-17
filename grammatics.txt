@@ -1,4 +1,7 @@
-get_tree              ::= get_asignment
+get_tree              ::= get_def
+get_def               ::= 'def' '(' get_variable_rd ')' '{' get_statement 'ret' get_add_sub '}' [get_def]*
+get_statement         ::= get_for || get_if || get_while || get_assignment
+get for               ::= 'for' '(' get_assignment ';' get_add_sub ';' get_assignment ';') '{' get_statement '}' [get_statement]*
 get_while             ::= 'while' '(' get_add_sub ')' '{' get_statement '}' [get_statement]*
 get_if                ::= 'if' '(' get_add_sub ')' '{' get_statement '}' [get_statement]*
 get_assignment        ::= [get_variable_rd '=' get_add_sub ';'] [get_statement]*

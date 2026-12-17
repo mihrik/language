@@ -39,6 +39,9 @@ double calculations (node_t *root, double x_meaning)
         case WHILE :
         case FOR   :
         case OPRTN :
+        case DEF   :
+        case CALL  :
+        case RET   :
         case UKS   : return NAN;
     }
 
@@ -184,8 +187,11 @@ node_t * differentiate_op(const node_t *node, variable var)
         case FIGCBR:
         case FIGOBR:
         case IF    :
+        case DEF   :
+        case CALL  :
         case WHILE :
         case FOR   :
+        case RET   :
         case END   :
         case ASSGN :
         case OPRTN :
@@ -448,6 +454,7 @@ void simplify_operation(node_t **node, int *changes, bool *error)
         case TAN   :
         case ARCCOS:
         case ARCSIN:
+        case RET   :
         case ARCTAN:
         case ARCCOT:
         case SH    :
@@ -461,6 +468,8 @@ void simplify_operation(node_t **node, int *changes, bool *error)
         case IF    :
         case CBR   :
         case OBR   :
+        case DEF   :
+        case CALL  :
         case FIGOBR:
         case FIGCBR:
         case END   :
@@ -571,12 +580,15 @@ void similar_ops(node_t **node, int *changes, bool *error)
         case ASSGN :
         case IF    :
         case FOR   :
+        case RET   :
         case WHILE :
         case OBR   :
         case CBR   :
         case FIGCBR:
         case FIGOBR:
         case END   :
+        case DEF   :
+        case CALL  :
         case UKS   : *error = true;
     }
 }
