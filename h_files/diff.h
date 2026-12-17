@@ -10,7 +10,7 @@
 #include <assert.h>
 #include <math.h>
 
-const int MAX_EQUATION_LEN = 200;
+const int MAX_EQUATION_LEN = 20000;
 const double EPSILON = 1e-5;
 
 double eval_equation(node_t *root, double x_meaning);

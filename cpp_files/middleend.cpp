@@ -1,39 +1,67 @@
 #include "../h_files/middleend.h"
 
-error_codes read_equation_me(FILE *fp, node_t *node, node_t *prev_node)
+error_codes read_child_me(FILE *fp, node_t **child, node_t *parent)
 {
-    char user_input[MAX_EQUATION_LEN] = {};
-    int file_char = 0;
-    error_codes err = SUCCESSFUL_RETURN;
+    if (getc(fp) != '(')
+        return WRONG_TREE_STRUCTURE;
 
-    if ((file_char = getc(fp)) == EOF)
-        return SUCCESSFUL_RETURN;
-    ungetc(file_char, fp);
-
-    node->parent = prev_node;
-
-    fscanf(fp, "%[^()]", user_input);
-
-    file_char = getc(fp);
-
-    if ((err = value_analysis_me(user_input, node)) != SUCCESSFUL_RETURN)
+    error_codes err = read_equation_me(fp, child, parent);
+    if (err != SUCCESSFUL_RETURN)
         return err;
 
-    if (file_char == EOF)
-        return SUCCESSFUL_RETURN;
-
-    if (file_char == '(')
-    {
-        ungetc(file_char, fp);
-
-        if ((err = nodes_checking_me(node, fp)) != SUCCESSFUL_RETURN)
-            return err;
-
-        return SUCCESSFUL_RETURN;
-    }
+    if (getc(fp) != ')')
+        return WRONG_TREE_STRUCTURE;
 
     return SUCCESSFUL_RETURN;
 }
+
+error_codes read_equation_me(FILE *fp, node_t **out, node_t *prev_node)
+{
+    char value[MAX_EQUATION_LEN] = {};
+    size_t len = 0;
+    int ch = getc(fp);
+
+    while (ch != EOF && ch != '(' && ch != ')')
+    {
+        if (len + 1 >=  sizeof(value))
+            return WRONG_INPUT;
+
+        value[len++] = (char)ch;
+        ch = getc(fp);
+    }
+
+    if (ch != EOF)
+        ungetc(ch, fp);
+
+    if (len == 0)
+        return WRONG_TREE_STRUCTURE;
+
+    if (strcmp(value, "NULL") == 0)
+    {
+        *out = NULL;
+        return SUCCESSFUL_RETURN;
+    }
+
+    node_t *node = _NUM(0);
+    node->parent = prev_node;
+    error_codes err = value_analysis_me(value, node);
+
+    if (err == SUCCESSFUL_RETURN && node->type == OP)
+    {
+        err = read_child_me(fp, &node->left_child, node);
+        if (err == SUCCESSFUL_RETURN)
+            err = read_child_me(fp, &node->right_child, node);
+    }
+    if (err != SUCCESSFUL_RETURN)
+    {
+        tree_dtor(node);
+        return err;
+    }
+
+    *out = node;
+    return SUCCESSFUL_RETURN;
+}
+
 
 bool is_arsign_me(int sign)
 {
@@ -160,33 +188,6 @@ bool is_unary_me(node_t *node)
             node->value.op == LN;
 
     return false;
-}
-
-error_codes nodes_checking_me(node_t *node, FILE *fp)
-{
-    error_codes err = SUCCESSFUL_RETURN;
-
-    if (node->left_child == NULL)
-    {
-        node->left_child = _NUM(0);
-        if ((err = read_equation_me(fp, node->left_child, node)) != SUCCESSFUL_RETURN)
-            return err;
-    }
-
-    if (node->right_child == NULL)
-    {
-        node->right_child = _NUM(0);
-        if (!is_unary_me(node))
-        {
-            if ((err = read_equation_me(fp, node->right_child, node)) != SUCCESSFUL_RETURN)
-                return err;
-        }
-    }
-
-    if (getc(fp) != ')')
-        return WRONG_TREE_STRUCTURE;
-
-    return SUCCESSFUL_RETURN;
 }
 
 bool is_num_me(node_t *node)
