@@ -12,7 +12,6 @@ error_codes read_equation_me(FILE *fp, node_t *node, node_t *prev_node)
 
     node->parent = prev_node;
 
-    while ((file_char = getc(fp)) != '(');
     fscanf(fp, "%[^()]", user_input);
 
     file_char = getc(fp);
@@ -38,7 +37,7 @@ error_codes read_equation_me(FILE *fp, node_t *node, node_t *prev_node)
 
 bool is_arsign_me(int sign)
 {
-    bool is_sign = ((sign == '+') || (sign == '-') || (sign == '*') || (sign == '/') || (sign == '^'));
+    bool is_sign = ((sign == '=') || (sign == '+') || (sign == '-') || (sign == '*') || (sign == '/') || (sign == '^'));
 
     return is_sign;
 }

@@ -46,6 +46,10 @@ arithmetic_op get_complex_op(const char user_input[])
         op = DEF;
     if (strcmp(user_input, "return") == 0)
         op = RET;
+    if (strcmp(user_input, "op") == 0)
+        op = OPRTN;
+    if (strcmp(user_input, "param") == 0)
+        op = PARAM;
     return op;
 }
 
