@@ -6,46 +6,52 @@
 #include <math.h>
 #include "colors.h"
 #include <stdbool.h>
-#include "name_table.h"
 
-typedef name_table_t stack_elem_t;
+
+typedef int stack_elem_t;
 #define deb_spec "%d"
-const stack_elem_t POISON = {};
-// const stack_elem_t LEFT_CANARY = 0xEDA | 0x40A0B000;
-// const stack_elem_t RIGHT_CANARY = 0xEDA | 0x40A0B000;
+const stack_elem_t POISON = 0x12345678;
+const stack_elem_t LEFT_CANARY = 0xEDA | 0x40A0B000;
+const stack_elem_t RIGHT_CANARY = 0xEDA | 0x40A0B000;
 const size_t MAX_CAPACITY = 10000;
 
-// #define STACK_ON_DEBUG
-// #define CANARY_DEBUG_ON
-// #define HASH_DEBUG_ON
+#define STACK_ON_DEBUG
+#define CANARY_DEBUG_ON
+#define HASH_DEBUG_ON
 
 typedef enum error_codes
 {
-    SUCCESSFUL_RETURN = 0,
-    MEMORY_ALLOCATION_ERROR = 10,
-    NULL_STACK_MEANING = 11,
-    SIZE_MORE_THAN_CAPACITY = 12,
-    ZERO_CAPACITY_ERROR = 13,
-    POP_FROM_EMPTY = 14,
-    NULL_DATA_MEANING = 15,
-    NULL_VALUE_RETURN = 16,
-    POISON_ELEMENT_MENTION = 17,
-    LEFT_CANARY_LOSE = 18,
-    RIGHT_CANARY_LOSE = 19,
-    LEFT_STACK_CANARY_LOSE = 20,
-    RIGHT_STACK_CANARY_LOSE = 21,
-    HASH_MEANING_CHANGED = 22,
-    ENORMOUS_CAPACITY = 23,
+    SUCCESSFUL_RETURN             = 0,
+    MEMORY_ALLOCATION_ERROR       = 10,
+    NULL_STACK_MEANING            = 11,
+    SIZE_MORE_THAN_CAPACITY       = 12,
+    ZERO_CAPACITY_ERROR           = 13,
+    POP_FROM_EMPTY                = 14,
+    NULL_DATA_MEANING             = 15,
+    NULL_VALUE_RETURN             = 16,
+    POISON_ELEMENT_MENTION        = 17,
+    LEFT_CANARY_LOSE              = 18,
+    RIGHT_CANARY_LOSE             = 19,
+    LEFT_STACK_CANARY_LOSE        = 20,
+    RIGHT_STACK_CANARY_LOSE       = 21,
+    HASH_MEANING_CHANGED          = 22,
+    ENORMOUS_CAPACITY             = 23,
     INVALID_QUANTITY_OF_ARGUMENTS = 24,
-    UNKNOWN_COMMAND = 25,
-    WRONG_PUSH_PARAMETERS = 26,
-    RAM_SIZE_EXCEEDED = 27,
-    IMPOSSIBLE_REG_NUM = 28,
-    NO_IN_ELEMS = 29,
-    NEGATIVE_SQRT = 30,
-    WRONG_POP_PARAMETERS = 31,
-    MARK_ABSENCE = 32,
-    ZERO_DIVISION_ERROR = 33
+    UNKNOWN_COMMAND               = 25,
+    WRONG_PUSH_PARAMETERS         = 26,
+    RAM_SIZE_EXCEEDED             = 27,
+    IMPOSSIBLE_REG_NUM            = 28,
+    NO_IN_ELEMS                   = 29,
+    NEGATIVE_SQRT                 = 30,
+    WRONG_POP_PARAMETERS          = 31,
+    MARK_ABSENCE                  = 32,
+    ZERO_DIVISION_ERROR           = 33,
+    NULL_ROOT_MEANING             = 34,
+    NO_NUMBER_FOUND               = 35,
+    WRONG_INPUT                   = 36,
+    NO_VARIABLE_FOUND             = 37,
+    NO_OPERATION_FOUND            = 38,
+    WRONG_TREE_STRUCTURE          = 29
 } error_codes;
 
 #ifdef STACK_ON_DEBUG

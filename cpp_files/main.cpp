@@ -2,6 +2,7 @@
 #include "../h_files/dump.h"
 #include "../h_files/dsl.h"
 #include "../h_files/tree.h"
+#include "../h_files/middleend.h"
 // readme в язык, в языке принудительное дифференцирование по иксу, икс резервная переменная
     // int x;
     // int y = x^2 + 1;
@@ -52,7 +53,17 @@ int main(int argc, const char * const argv[])
     }
     print_html(root, name_table, FNAME, PIC_NAME);
 
+    FILE *fp = fopen("tree.txt", "w");
+    print_tree(fp, root, rd.names);
+    fclose(fp);
+    node_t *node = _NUM(0);
+    fp = fopen("tree.txt", "r");
+    read_equation_me(fp, node, NULL);
+    print_html(node, name_table, FNAME, PIC_NAME);
+    fclose(fp);
+
     tree_dtor(root);
+    tree_dtor(node);
     for (size_t i = 0; i < name_table.size; i++)
     {
         free(name_table.names[i]);

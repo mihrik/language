@@ -3,6 +3,7 @@
 #include "../h_files/tree.h"
 #include "../h_files/dsl.h"
 #include "../h_files/diff.h"
+#include "../h_files/middleend.h"
 
 static const int MAX_OPERATION_NAME_LEN = 10;
 
@@ -521,4 +522,33 @@ void latex_dump_substitutions(FILE *tex)
         }
     }
     clear_substitutions();
+}
+
+void print_tree(FILE *fp, const node_t *root, const name_table_t *names)
+{
+    assert(fp);
+    assert(names);
+
+    if (root == NULL)
+    {
+        fputs("NULL", fp);
+        return;
+    }
+
+    switch (root->type)
+    {
+        case NUM: fprintf(fp, "%.17g", root->value.number); return;
+        case VAR: fputs(names->names[root->value.var], fp); return;
+        case SST: fputc(root->value.sub, fp); return;
+        case OP : break;
+    }
+
+    arithmetic_op op = root->value.op;
+    const char *name = (op == OPRTN) ? "op" : operations[op - 1].name;
+
+    fprintf(fp, "%s(", name);
+    print_tree(fp, root->left_child, names);
+    fputs(")(", fp);
+    print_tree(fp, root->right_child, names);
+    fputc(')', fp);
 }

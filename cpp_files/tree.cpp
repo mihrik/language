@@ -213,10 +213,6 @@ node_t * get_statement(recursive_descend_t *rd)
         return node;
 
     node = get_assignment(rd);
-    if (node != NULL)
-        return node;
-
-    node = get_call(rd);
 
     return node;
 }
@@ -736,6 +732,7 @@ node_t * get_special_operation(recursive_descend_t *rd)
         case TH    : EXEC_OP_(TH);
         case CTH   : EXEC_OP_(CTH);
         case LN    : EXEC_OP_(LN);
+        case CALL  : return get_call(rd);
         default    : return syntax_error(rd);
     }
 }
