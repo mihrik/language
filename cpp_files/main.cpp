@@ -56,14 +56,9 @@ int main(int argc, const char * const argv[])
     FILE *fp = fopen("tree.txt", "w");
     print_tree(fp, root, rd.names);
     fclose(fp);
-    node_t *node = _NUM(0);
-    fp = fopen("tree.txt", "r");
-    read_equation_me(fp, &node, NULL);
-    print_html(node, name_table, FNAME, PIC_NAME);
-    fclose(fp);
 
     tree_dtor(root);
-    tree_dtor(node);
+
     for (size_t i = 0; i < name_table.size; i++)
     {
         free(name_table.names[i]);

@@ -463,7 +463,7 @@ void simplify_operation(node_t **node, int *changes, bool *error)
         case CH    :
         case TH    :
         case CTH   :
-        case COT   : break;
+        case COT   :
         case ASSGN :
         case WHILE :
         case FOR   :
@@ -476,7 +476,7 @@ void simplify_operation(node_t **node, int *changes, bool *error)
         case FIGOBR:
         case FIGCBR:
         case END   :
-        case OPRTN :
+        case OPRTN : break;
         case UKS   : *error = true;
     }
 }
@@ -484,6 +484,9 @@ void simplify_operation(node_t **node, int *changes, bool *error)
 void delete_neutrals(node_t **node, int *changes, bool *error)
 {
     if (*error == true)
+        return;
+
+    if (*node == NULL)
         return;
 
     if ((*node)->right_child == NULL && (*node)->left_child == NULL)
@@ -514,6 +517,9 @@ bool is_zero(double num)
 void delete_similar(node_t **node, int *changes, bool *error)
 {
     if (*error)
+        return;
+
+    if (node == NULL || *node == NULL)
         return;
 
     if ((*node)->right_child == NULL && (*node)->left_child == NULL)
@@ -578,7 +584,7 @@ void similar_ops(node_t **node, int *changes, bool *error)
         case CH    :
         case CTH   :
         case LN    :
-        case LOG   : return;
+        case LOG   :
         case OPRTN :
         case ASSGN :
         case IF    :
@@ -592,7 +598,7 @@ void similar_ops(node_t **node, int *changes, bool *error)
         case FIGOBR:
         case END   :
         case DEF   :
-        case CALL  :
+        case CALL  : return;
         case UKS   : *error = true;
     }
 }

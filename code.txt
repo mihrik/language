@@ -4,6 +4,6 @@ def (main)
     {
         x = x - 1;
     }
-    x = call(f)(1; 2 + 3; 4);
+    x = call(f)(1; 2 * 9; 4);
     return x;
 }

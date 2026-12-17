@@ -1,11 +1,11 @@
 #include "../h_files/middleend.h"
 
-error_codes read_child_me(FILE *fp, node_t **child, node_t *parent)
+error_codes read_child_me(FILE *fp, node_t **child, node_t *parent, name_table_t *names)
 {
     if (getc(fp) != '(')
         return WRONG_TREE_STRUCTURE;
 
-    error_codes err = read_equation_me(fp, child, parent);
+    error_codes err = read_equation_me(fp, child, parent, names);
     if (err != SUCCESSFUL_RETURN)
         return err;
 
@@ -15,7 +15,7 @@ error_codes read_child_me(FILE *fp, node_t **child, node_t *parent)
     return SUCCESSFUL_RETURN;
 }
 
-error_codes read_equation_me(FILE *fp, node_t **out, node_t *prev_node)
+error_codes read_equation_me(FILE *fp, node_t **out, node_t *prev_node, name_table_t *names)
 {
     char value[MAX_EQUATION_LEN] = {};
     size_t len = 0;
@@ -44,13 +44,13 @@ error_codes read_equation_me(FILE *fp, node_t **out, node_t *prev_node)
 
     node_t *node = _NUM(0);
     node->parent = prev_node;
-    error_codes err = value_analysis_me(value, node);
+    error_codes err = value_analysis_me(value, node, names);
 
     if (err == SUCCESSFUL_RETURN && node->type == OP)
     {
-        err = read_child_me(fp, &node->left_child, node);
+        err = read_child_me(fp, &node->left_child, node, names);
         if (err == SUCCESSFUL_RETURN)
-            err = read_child_me(fp, &node->right_child, node);
+            err = read_child_me(fp, &node->right_child, node, names);
     }
     if (err != SUCCESSFUL_RETURN)
     {
@@ -145,15 +145,19 @@ error_codes operation_analysis_me(char user_input[], node_t *node)
     return NO_OPERATION_FOUND;
 }
 
-error_codes variable_analysis_me(node_t *node)
+error_codes variable_analysis_me(const char *name, node_t *node, name_table_t *names)
 {
+    int id = find_or_add_name(names, name);
+    if (id < 0)
+        return WRONG_INPUT;
+
     node->type = VAR;
-    node = _VAR(0);
+    node->value.var = (variable)id;
 
     return SUCCESSFUL_RETURN;
 }
 
-error_codes value_analysis_me(char user_input[], node_t *node)
+error_codes value_analysis_me(char user_input[], node_t *node, name_table_t *names)
 {
     error_codes rtrn = number_analysis_me(user_input, node);
 
@@ -161,7 +165,7 @@ error_codes value_analysis_me(char user_input[], node_t *node)
     {
         if ((rtrn = operation_analysis_me(user_input, node)) == NO_OPERATION_FOUND)
         {
-            if ((rtrn = variable_analysis_me(node)) == NO_VARIABLE_FOUND)
+            if ((rtrn = variable_analysis_me(user_input, node, names)) == NO_VARIABLE_FOUND)
             {
                 PRINT_COLOR(EXTRA_RED_, "%s не является корректным вводом\n", user_input);
                 return WRONG_INPUT;

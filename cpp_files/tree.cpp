@@ -172,6 +172,8 @@ void set_parent(node_t *root)
 
 bool is_num(node_t *node)
 {
+    if (node == NULL)
+        return false;
     return node->type == NUM;
 }
 
@@ -766,23 +768,11 @@ node_t * get_variable_rd(recursive_descend_t *rd)
     if (name == NULL)
         return syntax_error(rd);;
 
-    int id = find_name(*rd->names, name);
+    int id = find_or_add_name(rd->names, name);
+    free(name);
 
-    if (id >= 0)
-    {
-        free(name);
-    }
-    else
-    {
-        if (rd->names->size >= rd->names->capacity)
-        {
-            free(name);
-            return syntax_error(rd);
-        }
-
-        id = (int)rd->names->size;
-        rd->names->names[rd->names->size++] = name;
-    }
+    if (id < 0)
+        return syntax_error(rd);
 
     rd->idx++;
     return _VAR(id);
@@ -982,4 +972,20 @@ void free_table(name_table_t *table)
     }
 
     table->size = 0;
+}
+
+int find_or_add_name(name_table_t *table, const char *name)
+{
+    int id = find_name(*table, name);
+    if (id >= 0)
+        return id;
+
+    if (table->size >= table->capacity)
+        return -1;
+
+    char *copy = strdup(name);
+
+    id = (int)table->size;
+    table->names[table->size++] = copy;
+    return id;
 }
