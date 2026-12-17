@@ -213,8 +213,112 @@ node_t * get_statement(recursive_descend_t *rd)
         return node;
 
     node = get_assignment(rd);
+    if (node != NULL)
+        return node;
+
+    node = get_call(rd);
 
     return node;
+}
+
+node_t * get_call(recursive_descend_t *rd)
+{
+    node_t *name = NULL;
+    node_t *params = NULL;
+
+    if (is_op(rd->tokens, rd->idx, CALL))
+    {
+        rd->idx++;
+
+        if (!is_op(rd->tokens, rd->idx, OBR))
+        {
+            return syntax_error(rd);
+        }
+        rd->idx++;
+
+        name = get_variable_rd(rd);
+        if (name == NULL)
+        {
+            return syntax_error(rd);
+        }
+
+        if (!is_op(rd->tokens, rd->idx, CBR))
+        {
+            tree_dtor(name);
+            return syntax_error(rd);
+        }
+        rd->idx++;
+
+        if (!is_op(rd->tokens, rd->idx, OBR))
+        {
+            tree_dtor(name);
+            return syntax_error(rd);
+        }
+        rd->idx++;
+
+        params = get_params(rd);
+        if (rd->has_error)
+        {
+            tree_dtor(name);
+            return NULL;
+        }
+
+        if (!is_op(rd->tokens, rd->idx, CBR))
+        {
+            tree_dtor(name);
+            tree_dtor(params);
+            return syntax_error(rd);
+        }
+        rd->idx++;
+
+        node_t *call = _CALL(name, params);
+
+        return call;
+    }
+
+    return NULL;
+}
+
+node_t *get_params(recursive_descend_t *rd)
+{
+    node_t *params = NULL;
+    node_t *param_node = NULL;
+
+    if (!is_op(rd->tokens, rd->idx, CBR))
+    {
+        bool has_end = false;
+
+        do
+        {
+            node_t *par = get_add_sub(rd);
+            if (par == NULL)
+            {
+                tree_dtor(params);
+                return syntax_error(rd);
+            }
+
+            node_t *next = _PARAM(par, NULL);
+            if (next == NULL)
+            {
+                tree_dtor(par);
+                tree_dtor(params);
+                syntax_error(rd);
+            }
+
+            if (params == NULL)
+                params = next;
+            else
+                param_node->right_child = next;
+
+            param_node = next;
+
+            has_end = is_op(rd->tokens, rd->idx, END);
+            if (has_end)
+                rd->idx++;
+        } while (has_end);
+    }
+
+    return params;
 }
 
 node_t * get_def(recursive_descend_t *rd)
@@ -266,7 +370,6 @@ node_t * get_def(recursive_descend_t *rd)
         }
         rd->idx++;
         node_t *ret = _RET(get_add_sub(rd));
-        definition->right_child = ret;
         if (!is_op(rd->tokens, rd->idx, END))
         {
             tree_dtor(ret);
@@ -283,6 +386,12 @@ node_t * get_def(recursive_descend_t *rd)
             return syntax_error(rd);
         }
         rd->idx++;
+
+        node_t *tail = definition;
+        while (tail->right_child != NULL)
+            tail = tail->right_child;
+
+        tail->right_child = ret;
 
         op_node = _OP(NULL, NULL);
 

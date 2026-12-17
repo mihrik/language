@@ -1,19 +1,5 @@
-def (svyat)
+def (main)
 {
-    while (10 - y)
-    {
-        y = y - 1;
-        z = z + 1;
-    }
-
-    return z;
-}
-
-def (ann)
-{
-    I = 10;
-    LOVE = 12;
-    YOU = 2008;
-
-    return I + LOVE + YOU;
+    x = call(f)(1; 2 + 3; 4);
+    return x;
 }

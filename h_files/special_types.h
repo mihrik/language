@@ -41,6 +41,7 @@ typedef enum arithmetic_op
     DEF    = 30,
     CALL   = 31,
     RET    = 32,
+    PARAM  = 32,
     UKS = 666
 } arithmetic_op;
 
