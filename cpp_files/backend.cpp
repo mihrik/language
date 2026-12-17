@@ -7,31 +7,34 @@ void translate(FILE *fp, node_t *node)
 
     switch (node->type)
     {
-        case ADD:
-        {
-            translate(fp, node->left_child); translate(fp, node->left_child); fprintf(fp, "ADD\n");
-            break;
-        }
-        case SUB:
-        {
-            translate(fp, node->left_child); translate(fp, node->left_child); fprintf(fp, "SUB\n");
-            break;
-        }
-        case MUL:
-        {
-            translate(fp, node->left_child); translate(fp, node->left_child); fprintf(fp, "MUL\n");
-            break;
-        }
-        case DIV:
-        {
-            translate(fp, node->left_child); translate(fp, node->left_child); fprintf(fp, "DIV\n");
-            break;
-        }
+        case NUM: fprintf(fp, "PUSH %g\n", node->value.number); return;
+        case VAR: fprintf(fp, "PUSH [%d]\n", (int)node->value.var); return;
+        case OP : break;
+        default: return;
+    }
+
+    const char *command = NULL;
+
+    switch (node->value.op)
+    {
+        case ADD  : command = "ADD"; break;
+        case SUB  : command = "SUB"; break;
+        case MUL  : command = "MUL"; break;
+        case DIV  : command = "DIV"; break;
+        case OPRTN: translate(fp, node->left_child); translate(fp, node->right_child); return;
         case ASSGN:
         {
-            translate(fp, node->right_child); fprintf(fp, "\nPUSH "); translate(fp, node->left_child); fprintf(fp, "\n");
-            break;
+            node_t *var = node->left_child;
+            if (var == NULL || var->type != VAR || node->right_child == NULL)
+                return;
+
+            translate(fp, node->right_child);
+            fprintf(fp, "POP [%d]\n", (int)var->value.var);
         }
-        case
     }
+
+    if (node->left_child == NULL || node->right_child == NULL)
+        return;
+
+    fprintf (fp, "%s\n", command);
 }
