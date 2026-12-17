@@ -23,9 +23,11 @@ int main(int argc, const char * const argv[])
     {
         simplifier(&node, &error);
         print_html(node, table, FNAME, PIC_NAME);
+        fclose(fp);
+        fp = fopen("simple_tree.txt", "w");
+        print_tree(fp, node, &table);
     }
-    else
-        puts("SVYAT");
+
 
     tree_dtor(node);
     free_table(&table);

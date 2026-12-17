@@ -30,11 +30,16 @@ void translate(FILE *fp, node_t *node)
 
             translate(fp, node->right_child);
             fprintf(fp, "POP [%d]\n", (int)var->value.var);
+            return;
         }
+        default: return;
     }
 
     if (node->left_child == NULL || node->right_child == NULL)
         return;
+
+    translate(fp, node->left_child);
+    translate(fp, node->right_child);
 
     fprintf (fp, "%s\n", command);
 }
