@@ -253,13 +253,13 @@ node_t * get_def(recursive_descend_t *rd)
         op_node = _OP(NULL, NULL);
 
         op_node->left_child = _DEF(inner_part, definition);
+        quit_visibility(rd);
         op_node->right_child = get_def(rd);
         if (rd->has_error)
         {
             tree_dtor(op_node);
             return NULL;
         }
-        quit_visibility(rd);
     }
 
     return op_node;
@@ -326,13 +326,13 @@ node_t * get_for(recursive_descend_t *rd)
 
         op_node->left_child = init;
         init->right_child = _WHILE(lim, op1);
+        quit_visibility(rd);
         op_node->right_child = get_statement(rd);
         if (rd->has_error)
         {
             tree_dtor(op_node);
             return NULL;
         }
-        quit_visibility(rd);
     }
 
     return op_node;
@@ -374,13 +374,13 @@ node_t * get_while(recursive_descend_t *rd)
 
         op_node = _OP(NULL, NULL);
         op_node->left_child = _WHILE(cond, tasks);
+        quit_visibility(rd);
         op_node->right_child = get_statement(rd);
         if (rd->has_error)
         {
             tree_dtor(op_node);
             return NULL;
         }
-        quit_visibility(rd);
     }
 
     return op_node;
@@ -421,13 +421,13 @@ node_t * get_if(recursive_descend_t *rd)
 
         op_node = _OP(NULL, NULL);
         op_node->left_child = _IF(cond, tasks);
+        quit_visibility(rd);
         op_node->right_child = get_statement(rd);
         if (rd->has_error)
         {
             tree_dtor(op_node);
             return NULL;
         }
-        quit_visibility(rd);
     }
 
     return op_node;

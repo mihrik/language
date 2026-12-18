@@ -16,6 +16,7 @@ int main(int argc, const char * const argv[])
     }
 
     recursive_descend_t rd = {};
+    name_table_t names[MAX_NAME_TABLES_QUANTITY] = {};
     STACK_CTOR(&rd.visibilities, 10, "visibilities", __FILE__, __func__, __LINE__);
     rd.cur_table = 0;
     rd.names[0]->type = GLOBAL;
