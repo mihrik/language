@@ -26,6 +26,7 @@ int main(int argc, const char * const argv[])
         fclose(fp);
         fp = fopen("simple_tree.txt", "w");
         print_tree(fp, node, &table);
+        fclose(fp);
     }
 
 

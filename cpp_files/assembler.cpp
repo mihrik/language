@@ -20,7 +20,7 @@ int main(int argc, const char * const argv[])
         return 0;
     }
 
-    put_signature(&assembler, fp_w);
+    put_signature(fp_w);
 
     assemble(fp_r, &assembler);
 

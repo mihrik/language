@@ -104,7 +104,7 @@ error_codes vm_push(vm_t *vm)
 {
     assert(vm);
 
-    if (check_push_parameters(vm->code[vm->ip]) != SUCCESSFUL_RETURN)
+    if (check_push_parameters((size_t)vm->code[vm->ip]) != SUCCESSFUL_RETURN)
     {
         vm_dump(vm, "wrong parameters of vm_push", "vm_push");
         return WRONG_PUSH_PARAMETERS;
@@ -454,7 +454,7 @@ error_codes vm_pop(vm_t *vm)
 {
     assert(vm);
 
-    if (check_pop_parameters(vm->code[vm->ip]) != SUCCESSFUL_RETURN)
+    if (check_pop_parameters((size_t)vm->code[vm->ip]) != SUCCESSFUL_RETURN)
     {
         vm_dump(vm, "wrong parameters of vm_pop", "vm_pop");
         return WRONG_POP_PARAMETERS;
@@ -473,7 +473,7 @@ error_codes vm_pop(vm_t *vm)
 stack_elem_t * get_arg(vm_t *vm)
 {
     stack_elem_t *args = vm->code + vm->ip + 1;
-    const size_t command = vm->code[vm->ip];
+    const size_t command = (size_t)vm->code[vm->ip];
 
     vm->registers[0] = 0;
     stack_elem_t *res = &vm->registers[0];
@@ -524,7 +524,6 @@ error_codes check_push_parameters(size_t command)
 {
     bool has_K = ((command & 0x20) != 0);
     bool has_R = ((command & 0x40) != 0);
-    bool has_M = ((command & 0x80) != 0);
 
     if (!has_K && !has_R)
         return WRONG_PUSH_PARAMETERS;

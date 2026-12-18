@@ -1,5 +1,18 @@
 def (main)
 {
-    x = <<<call>>>(f)(1; 2 + 3; 4);
+   x = 10;
+   <<<call>>> (factorial)(10);
+   return x;
+}
+
+def (factorial)
+{
+    i = x;
+    while (i - 1)
+    {
+        x = x * i;
+        i = i - 1;
+    }
+
     return x;
 }

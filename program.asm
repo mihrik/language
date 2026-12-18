@@ -1,0 +1,25 @@
+:func0
+PUSH 4
+POP [1]
+PUSH [1]
+POP [2]
+:cycle0
+PUSH [2]
+PUSH 1
+SUB
+PUSH 0
+JE cycle1
+PUSH [2]
+PUSH 1
+SUB
+POP [2]
+PUSH [1]
+PUSH [2]
+MUL
+POP [1]
+JMP cycle0
+:cycle1
+PUSH [1]
+OUT
+HLT
+RET

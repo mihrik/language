@@ -253,13 +253,13 @@ error_codes execute_variable(asm_t *assembler, char specifier[], size_t command)
                 return WRONG_POP_PARAMETERS;
 
             command = command | MODE_K;
-            PUSH_KONST_AND_REG(command);
+            PUSH_KONST_AND_REG((int)command);
             return SUCCESSFUL_RETURN;
         }
         else
         {
             command = command | MODE_R;
-            PUSH_REG(command);
+            PUSH_REG((stack_elem_t)command);
             return SUCCESSFUL_RETURN;
         }
     }
@@ -268,7 +268,7 @@ error_codes execute_variable(asm_t *assembler, char specifier[], size_t command)
         if (sscanf(specifier, deb_spec, &elem) != 1)
             return INVALID_QUANTITY_OF_ARGUMENTS;
         command = command | MODE_K;
-        PUSH_KONST(command);
+        PUSH_KONST((stack_elem_t)command);
         return SUCCESSFUL_RETURN;
     }
 
@@ -354,7 +354,7 @@ void sort_hashes_and_regs(void)
     qsort(r_hashes, sizeof(r_hashes) / sizeof(r_hashes[0]), sizeof(r_hashes[0]), compare_hashes_up);
 }
 
-void put_signature(asm_t *assembler, FILE *fp_w)
+void put_signature(FILE *fp_w)
 {
     fwrite(MESSAGE, sizeof(char), MESSAGE_SIZE, fp_w);
 }
