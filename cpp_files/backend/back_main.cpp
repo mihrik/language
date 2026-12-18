@@ -18,7 +18,15 @@ int main(int argc, const char * const argv[])
     read_equation_me(fp, &node, NULL, &table);
     fclose(fp);
 
+    int main_id = find_name(table, "main");
+    if (main_id == -1)
+    {
+        PRINT_COLOR(EXTRA_RED_, "MAIN FUNC ABSENCE\n");
+        return -1;
+    }
+
     fp = fopen("program.asm", "w");
+    fprintf(fp, "CALL func%d\nOUT\nHLT\n", main_id);
     translate(fp, node);
 
     fclose(fp);

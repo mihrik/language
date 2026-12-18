@@ -18,6 +18,8 @@ void translate(FILE *fp, node_t *node)
 
 void translate_if(FILE *fp, node_t *node, int *cycle_cnt)
 {
+    int end_mark = (*cycle_cnt)++;
+
     translate(fp, node->left_child);
     fprintf(fp, "PUSH 0\n");
     fprintf(fp, "JE cycle%d\n", *cycle_cnt);
@@ -55,8 +57,6 @@ void translate_def(FILE *fp, node_t *node)
 void translate_ret(FILE *fp, node_t *node)
 {
     translate(fp, node->left_child);
-    fprintf(fp, "OUT\n");
-    fprintf(fp, "HLT\n");
     fprintf(fp, "RET\n");
 }
 

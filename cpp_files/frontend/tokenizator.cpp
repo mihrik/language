@@ -58,10 +58,12 @@ bool allowed_symbol_after_digit(const char *code, int idx)
 
     bool finish_symbol = (symbol == ';');
 
-    return finish_symbol || space || fraction || arsign;
+    bool comment = (symbol == '<');
+
+    return finish_symbol || space || fraction || arsign || comment;
 }
 
-int tokens_get_num(const char code[], size_t *idx, token_t *tokens, int *tokens_idx) // TODO error_codes
+int tokens_get_num(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
 {
     int ofs = -1;
     double num = 0;
@@ -77,7 +79,7 @@ int tokens_get_num(const char code[], size_t *idx, token_t *tokens, int *tokens_
     return 1;
 }
 
-int get_figure_bracket(const char code[], size_t *idx, token_t *tokens, int *tokens_idx) // TODO error_codes
+int get_figure_bracket(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
 {
     if (code[*idx] == '}')
     {
@@ -94,7 +96,7 @@ int get_figure_bracket(const char code[], size_t *idx, token_t *tokens, int *tok
     return 1;
 }
 
-int get_bracket(const char code[], size_t *idx, token_t *tokens, int *tokens_idx) // TODO error_codes
+int get_bracket(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
 {
     if (code[*idx] == ')')
     {
@@ -111,7 +113,7 @@ int get_bracket(const char code[], size_t *idx, token_t *tokens, int *tokens_idx
     return 1;
 }
 
-int get_arsign(const char code[], size_t *idx, token_t *tokens, int *tokens_idx) // TODO error_codes
+int get_arsign(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
 {
     tokens[*tokens_idx].start_idx = *idx;
     switch (code[*idx])
@@ -200,6 +202,12 @@ void skip_comments(const char *code, size_t *idx)
 
     if (code[*idx] == '>')
         (*idx)++;
+
+    if (code[*idx] == '\0')
+    {
+        PRINT_COLOR(EXTRA_RED_, "Wrong comments format\n");
+        return;
+    }
 }
 
 token_t * text_analysis(const char *code, bool *has_error, token_t *tokens, size_t code_len)
