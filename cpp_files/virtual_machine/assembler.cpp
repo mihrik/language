@@ -4,7 +4,7 @@
 int main(int argc, const char * const argv[])
 {
     FILE *fp_r = NULL;
-    FILE *fp_w = fopen("compiled.bin", "w");
+    FILE *fp_w = fopen("txt_files/compiled.bin", "w");
     error_codes err = SUCCESSFUL_RETURN;
 
     if ((err = args_analysis(argc, argv, &fp_r)) != SUCCESSFUL_RETURN)

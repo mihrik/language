@@ -1,5 +1,8 @@
+CALL func0
+OUT
+HLT
 :func0
-PUSH 3
+PUSH 5
 POP [1]
 PUSH [1]
 POP [2]
@@ -20,6 +23,4 @@ POP [1]
 JMP cycle0
 :cycle1
 PUSH [1]
-OUT
-HLT
 RET

@@ -25,7 +25,7 @@ int main(int argc, const char * const argv[])
         return -1;
     }
 
-    fp = fopen("program.asm", "w");
+    fp = fopen("txt_files/program.asm", "w");
     fprintf(fp, "CALL func%d\nOUT\nHLT\n", main_id);
     translate(fp, node);
 

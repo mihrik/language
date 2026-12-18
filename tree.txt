@@ -1,1 +1,0 @@
-op(def(main)(op(=(x)(3))(op(=(i)(x))(op(while(-(i)(1))(op(=(i)(-(i)(1)))(op(=(x)(*(x)(i)))(NULL))))(return(x)(NULL))))))(NULL)

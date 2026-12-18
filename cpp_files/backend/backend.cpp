@@ -22,9 +22,9 @@ void translate_if(FILE *fp, node_t *node, int *cycle_cnt)
 
     translate(fp, node->left_child);
     fprintf(fp, "PUSH 0\n");
-    fprintf(fp, "JE cycle%d\n", *cycle_cnt);
+    fprintf(fp, "JE cycle%d\n", end_mark);
     translate(fp, node->right_child);
-    fprintf(fp, ":cycle%d\n", (*cycle_cnt)++);
+    fprintf(fp, ":cycle%d\n", end_mark);
 }
 
 void translate_while(FILE *fp, node_t *node, int *cycle_cnt)

@@ -24,7 +24,7 @@ int main(int argc, const char * const argv[])
         simplifier(&node, &error);
         print_html(node, table, FNAME, PIC_NAME);
         fclose(fp);
-        fp = fopen("simple_tree.txt", "w");
+        fp = fopen("txt_files/simple_tree.txt", "w");
         print_tree(fp, node, &table);
         fclose(fp);
     }
