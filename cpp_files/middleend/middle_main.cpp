@@ -26,7 +26,7 @@ int main(int argc, const char * const argv[])
     if (err == SUCCESSFUL_RETURN && node != NULL)
     {
         simplifier(&node, &error);
-        print_html(node, table, FNAME, PIC_NAME);
+        print_html(node, &table, FNAME, PIC_NAME);
         fclose(fp);
         fp = fopen("txt_files/simple_tree.txt", "w");
         print_tree(fp, node, &table);

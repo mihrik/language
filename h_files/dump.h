@@ -45,6 +45,6 @@ void sst_latex_dump(FILE *tex, node_t **root);
 void do_substitutions(node_t **root, bool allow);
 void tex_dump_sub(FILE *tex, node_t *root);
 void clear_substitutions(void);
-void print_tree(FILE *fp, const node_t *root, name_table_t *name_table[MAX_NAME_TABLES_QUANTITY]);
+void print_tree(FILE *fp, const node_t *root, name_table_t *names);
 
 #endif
