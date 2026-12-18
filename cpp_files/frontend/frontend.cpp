@@ -16,6 +16,11 @@ int main(int argc, const char * const argv[])
     }
 
     recursive_descend_t rd = {};
+    STACK_CTOR(&rd.visibilities, 10, "visibilities", __FILE__, __func__, __LINE__);
+    rd.cur_table = 0;
+    rd.names[0]->type = GLOBAL;
+    rd.names[0]->capacity = MAX_NAMES_QUANTITY;
+    STACK_PUSH(&rd.visibilities, 0);
 
     char *code = read_code(argv[1]);
     if (code == NULL)

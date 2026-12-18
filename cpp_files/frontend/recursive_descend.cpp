@@ -610,7 +610,7 @@ node_t * get_variable_rd(recursive_descend_t *rd, get_var_mode mode)
     if (name == NULL)
         return syntax_error(rd);
 
-    int id = find_or_add_name(rd->names, name, mode);
+    int id = find_or_add_name(rd, name, mode);
     free(name);
 
     if (id < 0)
@@ -835,18 +835,32 @@ void free_table(name_table_t *table)
     table->size = 0;
 }
 
-int find_or_add_name(name_table_t *table, const char *name, get_var_mode mode)
+int find_or_add_name(recursive_descend_t *rd, const char *name, get_var_mode mode)
 {
-    int id = find_name(*table, name);
+    if (mode == CHNG)
+    {
+        for (size_t i = rd->visibilities.size; i > 0; --i)
+        {
+            int table_id = rd->visibilities.data[i];
+            name_table_t *table = rd->names[table_id];
+
+            int id = find_name(*table, name);
+            if (id >= 0)
+                return MAX_NAMES_QUANTITY * table_id + id;
+
+            if (table->type == FUNC_TYPE)
+                break;
+        }
+
+        return -1;
+    }
+
+    int id = 0;
+    int cur_table = rd->visibilities.data[rd->visibilities.size];
+    name_table_t *table = rd->names[cur_table];
+    id = find_name(*table, name);
 
     if (id >= 0)
-    {
-        if (mode == STRT)
-            return -1;
-        else
-            return id;
-    }
-    if (id < 0 && mode == CHNG)
         return -1;
 
     if (table->size >= table->capacity)
@@ -856,7 +870,7 @@ int find_or_add_name(name_table_t *table, const char *name, get_var_mode mode)
 
     id = (int)table->size;
     table->names[table->size++] = copy;
-    return id;
+    return cur_table * MAX_NAMES_QUANTITY + id;
 }
 
 error_codes enter_visibility(recursive_descend_t *rd, table_type type)
@@ -868,7 +882,6 @@ error_codes enter_visibility(recursive_descend_t *rd, table_type type)
 
 error_codes quit_visibility(recursive_descend_t *rd)
 {
-    rd->cur_table++;
     int rtrn = 0;
     STACK_POP(&rd->visibilities, &rtrn);
 }
