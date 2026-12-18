@@ -54,6 +54,12 @@ typedef enum variable
     UKV   = 4
 } variable;
 
+typedef enum get_params_mode
+{
+    CALL_M = 1,
+    DEF_M  = 2
+} get_params_mode;
+
 typedef enum get_var_mode
 {
     CHNG = 1,

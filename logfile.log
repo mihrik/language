@@ -1,4 +1,4 @@
-def (main) (<<<init>>> a = 0;; init b = 0;; init c = 0;)
+def (main) (<<<init>>> a; init b; init c)
 {
     init x = 5;
     init i = x; <факториальный цикл>

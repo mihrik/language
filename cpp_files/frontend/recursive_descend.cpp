@@ -2,47 +2,6 @@
 #include "../../h_files/dsl.h"
 #include "../../h_files/tree.h"
 
-
-node_t * get_tree(recursive_descend_t *rd)
-{
-    node_t * node = get_def(rd);
-
-    if (rd->has_error || rd->tokens[rd->idx].node != NULL)
-    {
-        tree_dtor(node);
-        return syntax_error(rd);
-    }
-
-    return node;
-}
-
-node_t * get_statement(recursive_descend_t *rd)
-{
-    node_t * node = get_if(rd);
-    if (node != NULL)
-        return node;
-
-    node = get_call(rd);
-    if (node != NULL)
-        return node;
-
-    node = get_while(rd);
-    if (node != NULL)
-        return node;
-
-    node = get_for(rd);
-    if (node != NULL)
-        return node;
-
-    node = get_assignment(rd);
-    if (node != NULL)
-        return node;
-
-    node = get_init(rd);
-
-    return node;
-}
-
 #define GET_OBR_(...) {\
     if (!is_op(rd->tokens, rd->idx, OBR))\
     {\
@@ -104,6 +63,50 @@ node_t * get_statement(recursive_descend_t *rd)
     rd->idx++;\
 }
 
+node_t * get_tree(recursive_descend_t *rd)
+{
+    node_t * node = get_def(rd);
+
+    if (rd->has_error || rd->tokens[rd->idx].node != NULL)
+    {
+        tree_dtor(node);
+        return syntax_error(rd);
+    }
+
+    return node;
+}
+
+node_t * get_statement(recursive_descend_t *rd)
+{
+    node_t * node = get_if(rd);
+    if (node != NULL)
+        return node;
+
+    node = get_call(rd);
+    if (node != NULL)
+    {
+        GET_END_(tree_dtor(node);)
+        return node;
+    }
+
+    node = get_while(rd);
+    if (node != NULL)
+        return node;
+
+    node = get_for(rd);
+    if (node != NULL)
+        return node;
+
+    node = get_assignment(rd);
+    if (node != NULL)
+        return node;
+
+    node = get_init(rd);
+
+    return node;
+}
+
+
 node_t * get_call(recursive_descend_t *rd)
 {
     node_t *name = NULL;
@@ -124,7 +127,7 @@ node_t * get_call(recursive_descend_t *rd)
         GET_CBR_(tree_dtor(name);)
         GET_OBR_(tree_dtor(name);)
 
-        params = get_params(rd);
+        params = get_params(rd, CALL_M);
         if (rd->has_error)
         {
             tree_dtor(name);
@@ -132,7 +135,6 @@ node_t * get_call(recursive_descend_t *rd)
         }
 
         GET_CBR_(tree_dtor(name); tree_dtor(params);)
-        GET_END_(tree_dtor(name); tree_dtor(params);)
 
         node_t *call = _OP(_CALL(name, params), NULL);
 
@@ -142,7 +144,7 @@ node_t * get_call(recursive_descend_t *rd)
     return NULL;
 }
 
-node_t *get_params(recursive_descend_t *rd)
+node_t *get_params(recursive_descend_t *rd, get_params_mode mode)
 {
     node_t *params = NULL;
     node_t *param_node = NULL;
@@ -153,7 +155,11 @@ node_t *get_params(recursive_descend_t *rd)
 
         do
         {
-            node_t *par = get_add_sub(rd);
+            node_t *par = NULL;
+            if (mode == CALL_M)
+                par = get_add_sub(rd);
+            else
+                par = get_variable_rd(rd, STRT);
             if (par == NULL)
             {
                 tree_dtor(params);
@@ -202,7 +208,7 @@ node_t * get_def(recursive_descend_t *rd)
         GET_CBR_(tree_dtor(name);)
         GET_OBR_(tree_dtor(name);)
 
-        params = get_params(rd);
+        params = get_params(rd, DEF_M);
         if (params == NULL)
         {
             tree_dtor(name);

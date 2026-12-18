@@ -1,30 +1,26 @@
 CALL func0
 OUT
 HLT
-:func0
+:func20
 PUSH 5
-POP [1]
-PUSH [1]
-POP [2]
+POP [4]
+PUSH [4]
+POP [5]
 :cycle0
-PUSH [2]
+PUSH [5]
 PUSH 1
 SUB
 PUSH 0
 JE cycle1
-PUSH [2]
+PUSH [5]
 PUSH 1
 SUB
-POP [2]
-PUSH [1]
-PUSH [2]
+POP [5]
+PUSH [4]
+PUSH [5]
 MUL
-POP [1]
+POP [4]
 JMP cycle0
 :cycle1
-PUSH 1
-PUSH 2
-CALL func4
-POP [3]
-PUSH [1]
+PUSH [4]
 RET

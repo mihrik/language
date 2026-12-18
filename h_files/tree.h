@@ -36,7 +36,7 @@ int find_bad_token(token_t *tokens);
 void free_table(name_table_t *table);
 node_t * get_for(recursive_descend_t *rd);
 node_t * get_def(recursive_descend_t *rd);
-node_t *get_params(recursive_descend_t *rd);
+node_t *get_params(recursive_descend_t *rd, get_params_mode mode);
 node_t * get_call(recursive_descend_t *rd);
 int find_or_add_name(name_table_t *table, const char *name, get_var_mode mode);
 node_t * get_init(recursive_descend_t *rd);
