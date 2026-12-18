@@ -22,7 +22,7 @@ node_t * get_mul_div(recursive_descend_t *rd);
 node_t * get_fractions(recursive_descend_t *rd);
 node_t * get_exp(recursive_descend_t *rd);
 node_t * get_log(recursive_descend_t *rd);
-node_t * get_variable_rd(recursive_descend_t *rd);
+node_t * get_variable_rd(recursive_descend_t *rd, get_var_mode mode);
 node_t * get_num(recursive_descend_t *rd);
 node_t * syntax_error(recursive_descend_t *rd);
 node_t * get_assignment(recursive_descend_t *rd);
@@ -38,6 +38,8 @@ node_t * get_for(recursive_descend_t *rd);
 node_t * get_def(recursive_descend_t *rd);
 node_t *get_params(recursive_descend_t *rd);
 node_t * get_call(recursive_descend_t *rd);
-int find_or_add_name(name_table_t *table, const char *name);
+int find_or_add_name(name_table_t *table, const char *name, get_var_mode mode);
+node_t * get_init(recursive_descend_t *rd);
+
 
 #endif

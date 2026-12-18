@@ -6,7 +6,7 @@
 #include <math.h>
 #include "colors.h"
 #include <stdbool.h>
-
+// TODO стек из индексов на массив из таблиц имен
 
 typedef int stack_elem_t;
 #define deb_spec "%d"

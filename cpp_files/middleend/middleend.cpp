@@ -147,7 +147,7 @@ error_codes operation_analysis_me(char user_input[], node_t *node)
 
 error_codes variable_analysis_me(const char *name, node_t *node, name_table_t *names)
 {
-    int id = find_or_add_name(names, name);
+    int id = find_or_add_name(names, name, ANY);
     if (id < 0)
         return WRONG_INPUT;
 

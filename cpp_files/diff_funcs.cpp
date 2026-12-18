@@ -43,6 +43,7 @@ double calculations (node_t *root, double x_meaning)
         case PARAM :
         case CALL  :
         case RET   :
+        case INIT  :
         case UKS   : return NAN;
     }
 
@@ -197,6 +198,7 @@ node_t * differentiate_op(const node_t *node, variable var)
         case PARAM :
         case ASSGN :
         case OPRTN :
+        case INIT  :
         case UKS   : return NULL;
     }
 
@@ -474,6 +476,7 @@ void simplify_operation(node_t **node, int *changes, bool *error)
         case DEF   :
         case CALL  :
         case FIGOBR:
+        case INIT  :
         case FIGCBR:
         case END   :
         case OPRTN : break;
@@ -597,6 +600,7 @@ void similar_ops(node_t **node, int *changes, bool *error)
         case PARAM :
         case FIGOBR:
         case END   :
+        case INIT  :
         case DEF   :
         case CALL  : return;
         case UKS   : *error = true;

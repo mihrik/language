@@ -31,6 +31,10 @@ node_t * get_statement(recursive_descend_t *rd)
         return node;
 
     node = get_assignment(rd);
+    if (node != NULL)
+        return node;
+
+    node = get_init(rd);
 
     return node;
 }
@@ -99,7 +103,7 @@ node_t * get_call(recursive_descend_t *rd)
         rd->idx++;
         GET_OBR_()
 
-        name = get_variable_rd(rd);
+        name = get_variable_rd(rd, ANY);
         if (name == NULL)
         {
             return syntax_error(rd);
@@ -179,7 +183,7 @@ node_t * get_def(recursive_descend_t *rd)
 
         GET_OBR_()
 
-        name = get_variable_rd(rd);
+        name = get_variable_rd(rd, ANY);
         if (name == NULL)
         {
             return syntax_error(rd);
@@ -197,14 +201,8 @@ node_t * get_def(recursive_descend_t *rd)
         GET_RET_(tree_dtor(name); tree_dtor(definition);)
 
         node_t *ret = _RET(get_add_sub(rd));
-        if (!is_op(rd->tokens, rd->idx, END))
-        {
-            tree_dtor(ret);
-            tree_dtor(name);
-            tree_dtor(definition);
-            return syntax_error(rd);
-        }
-        rd->idx++;
+
+        GET_END_(tree_dtor(ret); tree_dtor(name); tree_dtor(definition);)
         GET_FIGCBR_(tree_dtor(ret); tree_dtor(name); tree_dtor(definition);)
 
         node_t *tail = definition;
@@ -241,7 +239,7 @@ node_t * get_for(recursive_descend_t *rd)
 
         GET_OBR_()
 
-        init = get_assignment(rd);
+        init = get_init(rd);
         if (init == NULL)
         {
             return syntax_error(rd);
@@ -387,7 +385,7 @@ node_t * get_assignment(recursive_descend_t *rd)
     node_t *var = NULL;
     node_t *expr = NULL;
 
-    if ((var = get_variable_rd(rd)) != NULL)
+    if ((var = get_variable_rd(rd, CHNG)) != NULL)
     {
         if (!is_op(rd->tokens, rd->idx, ASSGN))
         {
@@ -495,7 +493,51 @@ int find_name(name_table_t name_table, const char *name)
     return -1;
 }
 
-node_t * get_variable_rd(recursive_descend_t *rd)
+node_t * get_init(recursive_descend_t *rd)
+{
+    node_t *op_node = NULL;
+    node_t *var = NULL;
+    node_t *expr = NULL;
+
+    if (!is_op(rd->tokens, rd->idx, INIT))
+        return NULL;
+
+    rd->idx++;
+
+    if ((var = get_variable_rd(rd, STRT)) != NULL)
+    {
+        if (!is_op(rd->tokens, rd->idx, ASSGN))
+        {
+            tree_dtor(var);
+            return syntax_error(rd);
+        }
+        rd->idx++;
+
+        expr = get_add_sub(rd);
+        if (expr == NULL)
+        {
+            tree_dtor(var);
+            return syntax_error(rd);
+        }
+
+        GET_END_(tree_dtor(var); tree_dtor(expr);)
+
+        op_node = _OP(NULL, NULL);
+        op_node->left_child = _EQ(var, expr);
+        op_node->right_child = get_statement(rd);
+        if (rd->has_error)
+        {
+            tree_dtor(op_node);
+            return NULL;
+        }
+    }
+    else
+        return syntax_error(rd);
+
+    return op_node;
+}
+
+node_t * get_variable_rd(recursive_descend_t *rd, get_var_mode mode)
 {
     token_t token = rd->tokens[rd->idx];
     if (token.node == NULL || token.node->type != VAR)
@@ -507,7 +549,7 @@ node_t * get_variable_rd(recursive_descend_t *rd)
     if (name == NULL)
         return syntax_error(rd);;
 
-    int id = find_or_add_name(rd->names, name);
+    int id = find_or_add_name(rd->names, name, mode);
     free(name);
 
     if (id < 0)
@@ -540,7 +582,7 @@ node_t * get_unary(recursive_descend_t *rd)
     switch (node->type)
     {
         case OP : return get_special_operation(rd);
-        case VAR: return get_variable_rd(rd);
+        case VAR: return get_variable_rd(rd, CHNG);
         case NUM: return get_num(rd);
         default : return syntax_error(rd);
     }
@@ -713,11 +755,19 @@ void free_table(name_table_t *table)
     table->size = 0;
 }
 
-int find_or_add_name(name_table_t *table, const char *name)
+int find_or_add_name(name_table_t *table, const char *name, get_var_mode mode)
 {
     int id = find_name(*table, name);
+
     if (id >= 0)
-        return id;
+    {
+        if (mode == STRT)
+            return -1;
+        else
+            return id;
+    }
+    if (id < 0 && mode == CHNG)
+        return -1;
 
     if (table->size >= table->capacity)
         return -1;
@@ -728,6 +778,8 @@ int find_or_add_name(name_table_t *table, const char *name)
     table->names[table->size++] = copy;
     return id;
 }
+
+
 
 #undef GET_OBR_
 #undef GET_CBR_

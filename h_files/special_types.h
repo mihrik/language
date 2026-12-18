@@ -42,6 +42,7 @@ typedef enum arithmetic_op
     CALL   = 31,
     RET    = 32,
     PARAM  = 33,
+    INIT   = 34,
     UKS = 666
 } arithmetic_op;
 
@@ -52,6 +53,13 @@ typedef enum variable
     VAR_Z = 3,
     UKV   = 4
 } variable;
+
+typedef enum get_var_mode
+{
+    CHNG = 1,
+    STRT = 2,
+    ANY  = 3
+} get_var_mode;
 
 typedef enum type_t
 {

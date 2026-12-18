@@ -523,7 +523,7 @@ void latex_dump_substitutions(FILE *tex)
     }
     clear_substitutions();
 }
-
+// TODO args after name
 void print_tree(FILE *fp, const node_t *root, const name_table_t *names)
 {
     assert(fp);

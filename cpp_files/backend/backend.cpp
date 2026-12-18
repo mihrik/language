@@ -26,7 +26,7 @@ void translate_if(FILE *fp, node_t *node, int *cycle_cnt)
     translate(fp, node->right_child);
     fprintf(fp, ":cycle%d\n", end_mark);
 }
-
+// TODO dsl, comments
 void translate_while(FILE *fp, node_t *node, int *cycle_cnt)
 {
     int first_mark = (*cycle_cnt)++;

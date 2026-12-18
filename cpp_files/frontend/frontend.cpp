@@ -2,13 +2,13 @@
 #include "../../h_files/dump.h"
 #include "../../h_files/dsl.h"
 #include "../../h_files/tree.h"
-#include "../../h_files/middleend.h"
+
 // readme в язык, в языке принудительное дифференцирование по иксу, икс резервная переменная
     // int x;
     // int y = x^2 + 1;
     // физтех язык , \int, код проги в техе, интеграл - цикл,
 int main(int argc, const char * const argv[])
-{
+{   // аргументы через оперативку var x
     if (argc != 2)
     {
         PRINT_COLOR(EXTRA_RED_, "WRONG ARGC QUANTITY\n");

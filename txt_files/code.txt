@@ -1,12 +1,12 @@
 def (main)
 {
-    x = 5;
-    i = x; <факториальный цикл>
+    init x = 5;
+    init i = x; <факториальный цикл>
     while (i - 1)
     {
         i = i - 1;
         x = x * i;
     }
-
+    call (f)(1;2;3);
     return x;
 }
