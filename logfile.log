@@ -7,6 +7,6 @@ def (main)
         i = i - 1;
         x = x * i;
     }
-    <<<call>>> (f)(1;2;3);
-    return x;
+
+    <<<return>>> x;
 }

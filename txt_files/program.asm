@@ -22,5 +22,9 @@ MUL
 POP [1]
 JMP cycle0
 :cycle1
+PUSH 1
+PUSH 2
+CALL func4
+POP [3]
 PUSH [1]
 RET

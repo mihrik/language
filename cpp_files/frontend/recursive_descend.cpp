@@ -22,6 +22,10 @@ node_t * get_statement(recursive_descend_t *rd)
     if (node != NULL)
         return node;
 
+    node = get_call(rd);
+    if (node != NULL)
+        return node;
+
     node = get_while(rd);
     if (node != NULL)
         return node;
@@ -43,6 +47,7 @@ node_t * get_statement(recursive_descend_t *rd)
     if (!is_op(rd->tokens, rd->idx, OBR))\
     {\
         __VA_ARGS__\
+        PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ '('\n");\
         return syntax_error(rd);\
     }\
     rd->idx++;\
@@ -52,6 +57,7 @@ node_t * get_statement(recursive_descend_t *rd)
     if (!is_op(rd->tokens, rd->idx, CBR))\
     {\
         __VA_ARGS__\
+        PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ ')'\n");\
         return syntax_error(rd);\
     }\
     rd->idx++;\
@@ -61,6 +67,7 @@ node_t * get_statement(recursive_descend_t *rd)
     if (!is_op(rd->tokens, rd->idx, FIGOBR))\
     {\
         __VA_ARGS__\
+        PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ '}'\n");\
         return syntax_error(rd);\
     }\
     rd->idx++;\
@@ -70,6 +77,7 @@ node_t * get_statement(recursive_descend_t *rd)
     if (!is_op(rd->tokens, rd->idx, FIGCBR))\
     {\
         __VA_ARGS__\
+        PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ '{'\n");\
         return syntax_error(rd);\
     }\
     rd->idx++;\
@@ -79,6 +87,8 @@ node_t * get_statement(recursive_descend_t *rd)
     if (!is_op(rd->tokens, rd->idx, RET))\
     {\
         __VA_ARGS__\
+        PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ RETURN\n");\
+        printf("var = %d\n", rd->tokens[rd->idx].node->value.op);\
         return syntax_error(rd);\
     }\
     rd->idx++;\
@@ -88,6 +98,7 @@ node_t * get_statement(recursive_descend_t *rd)
     if (!is_op(rd->tokens, rd->idx, END))\
     {\
         __VA_ARGS__\
+        PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ ';'\n");\
         return syntax_error(rd);\
     }\
     rd->idx++;\
@@ -106,6 +117,7 @@ node_t * get_call(recursive_descend_t *rd)
         name = get_variable_rd(rd, ANY);
         if (name == NULL)
         {
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ ИМЕНИ ВЫЗЫВАЕМОЙ ФУНКЦИИ\n");
             return syntax_error(rd);
         }
 
@@ -120,8 +132,9 @@ node_t * get_call(recursive_descend_t *rd)
         }
 
         GET_CBR_(tree_dtor(name); tree_dtor(params);)
+        GET_END_(tree_dtor(name); tree_dtor(params);)
 
-        node_t *call = _CALL(name, params);
+        node_t *call = _OP(_CALL(name, params), NULL);
 
         return call;
     }
@@ -144,16 +157,11 @@ node_t *get_params(recursive_descend_t *rd)
             if (par == NULL)
             {
                 tree_dtor(params);
+                PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ ПАРАМЕТРА ВЫЗОВА ФУНКЦИИ\n");
                 return syntax_error(rd);
             }
 
             node_t *next = _PARAM(par, NULL);
-            if (next == NULL)
-            {
-                tree_dtor(par);
-                tree_dtor(params);
-                syntax_error(rd);
-            }
 
             if (params == NULL)
                 params = next;
@@ -186,6 +194,7 @@ node_t * get_def(recursive_descend_t *rd)
         name = get_variable_rd(rd, ANY);
         if (name == NULL)
         {
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ ИМЕНИ ФУНКЦИИ ОПРЕДЕЛЕНИЯ\n");
             return syntax_error(rd);
         }
 
@@ -196,6 +205,7 @@ node_t * get_def(recursive_descend_t *rd)
         if (definition == NULL)
         {
             tree_dtor(name);
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ ОПРЕДЕЛЕНИЯ ФУНКЦИИ\n");
             return syntax_error(rd);
         }
         GET_RET_(tree_dtor(name); tree_dtor(definition);)
@@ -242,12 +252,14 @@ node_t * get_for(recursive_descend_t *rd)
         init = get_init(rd);
         if (init == NULL)
         {
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ ПЕРЕМЕННОЙ ПОДСЧЕТА В FOR\n");
             return syntax_error(rd);
         }
 
         lim = get_add_sub(rd);
         if (lim == NULL)
         {
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ ГРАНИЦЫ ИЗМЕНЕНИЯ ПЕРЕМЕННОЙ ПОДСЧЕТА В FOR\n");
             tree_dtor(init);
             return syntax_error(rd);
         }
@@ -259,6 +271,7 @@ node_t * get_for(recursive_descend_t *rd)
         {
             tree_dtor(init);
             tree_dtor(lim);
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ ЗНАЧЕНИЯ ИЗМЕНЕНИЯ ПЕРЕМЕННОЙ ПОДСЧЕТА В FOR\n");
             return syntax_error(rd);
         }
 
@@ -272,6 +285,7 @@ node_t * get_for(recursive_descend_t *rd)
             tree_dtor(init);
             tree_dtor(lim);
             tree_dtor(incr);
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ ЗАДАЧ FOR\n");
             return syntax_error(rd);
         }
         GET_FIGCBR_(tree_dtor(init); tree_dtor(lim); tree_dtor(incr); tree_dtor(tasks);)
@@ -307,6 +321,7 @@ node_t * get_while(recursive_descend_t *rd)
         cond = get_add_sub(rd);
         if (cond == NULL)
         {
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ УСЛОВИЯ ПОПАДНИЯ В WHILE\n");
             return syntax_error(rd);
         }
 
@@ -318,6 +333,7 @@ node_t * get_while(recursive_descend_t *rd)
         if (tasks == NULL)
         {
             tree_dtor(cond);
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ ЗАДАЧ ДЛЯ WHILE\n");
             return syntax_error(rd);
         }
 
@@ -351,6 +367,7 @@ node_t * get_if(recursive_descend_t *rd)
         cond = get_add_sub(rd);
         if (cond == NULL)
         {
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ УСЛОВИЯ ПОПАДЕНИЯ В IF\n");
             return syntax_error(rd);
         }
 
@@ -361,6 +378,7 @@ node_t * get_if(recursive_descend_t *rd)
         if (tasks == NULL)
         {
             tree_dtor(cond);
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ ЗАДАЧ ДЛЯ IF\n");
             return syntax_error(rd);
         }
 
@@ -390,6 +408,7 @@ node_t * get_assignment(recursive_descend_t *rd)
         if (!is_op(rd->tokens, rd->idx, ASSGN))
         {
             tree_dtor(var);
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ '=' ПРИ ПРИСВАИВАНИИ\n");
             return syntax_error(rd);
         }
         rd->idx++;
@@ -398,6 +417,7 @@ node_t * get_assignment(recursive_descend_t *rd)
         if (expr == NULL)
         {
             tree_dtor(var);
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ R-OPERAND ПРИ ПРИСВАИВАНИИ\n");
             return syntax_error(rd);
         }
 
@@ -509,6 +529,7 @@ node_t * get_init(recursive_descend_t *rd)
         if (!is_op(rd->tokens, rd->idx, ASSGN))
         {
             tree_dtor(var);
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ '=' ПРИ ИНИЦИАЛИЗАЦИИ\n");
             return syntax_error(rd);
         }
         rd->idx++;
@@ -517,6 +538,7 @@ node_t * get_init(recursive_descend_t *rd)
         if (expr == NULL)
         {
             tree_dtor(var);
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ R-OPERAND ПРИ ИНИЦИАЛИЗАЦИИ\n");
             return syntax_error(rd);
         }
 
@@ -532,7 +554,10 @@ node_t * get_init(recursive_descend_t *rd)
         }
     }
     else
+    {
+        PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ L-OPERAND ПРИ ИНИЦИАЛИЗАЦИИ\n");
         return syntax_error(rd);
+    }
 
     return op_node;
 }
@@ -547,13 +572,16 @@ node_t * get_variable_rd(recursive_descend_t *rd, get_var_mode mode)
 
     char *name = strndup(start, len);
     if (name == NULL)
-        return syntax_error(rd);;
+        return syntax_error(rd);
 
     int id = find_or_add_name(rd->names, name, mode);
     free(name);
 
     if (id < 0)
+    {
+        PRINT_COLOR(EXTRA_RED_, "ОШИБОЧНОЕ ИСПОЛЬЗОВАНИЕ ПЕРЕМЕННОЙ\n");
         return syntax_error(rd);
+    }
 
     rd->idx++;
     return _VAR(id);
@@ -592,7 +620,10 @@ node_t * get_add_sub(recursive_descend_t *rd)
 {
     node_t * left_node = get_mul_div(rd);
     if (left_node == NULL)
+    {
+        PRINT_COLOR(EXTRA_RED_, "НЕВЕРНАЯ ЗАПИСЬ ВЫРАЖЕНИЯ\n");
         return syntax_error(rd);
+    }
 
     while (is_op(rd->tokens, rd->idx, ADD) || is_op(rd->tokens, rd->idx, SUB))
     {
@@ -603,6 +634,7 @@ node_t * get_add_sub(recursive_descend_t *rd)
         if (right_node == NULL)
         {
             tree_dtor(left_node);
+            PRINT_COLOR(EXTRA_RED_, "НЕВЕРНАЯ ЗАПИСЬ ВЫРАЖЕНИЯ\n");
             return syntax_error(rd);
         }
 
@@ -616,7 +648,10 @@ node_t * get_mul_div(recursive_descend_t *rd)
 {
     node_t * left_node = get_exp(rd);
     if (left_node == NULL)
+    {
+        PRINT_COLOR(EXTRA_RED_, "НЕВЕРНАЯ ЗАПИСЬ ВЫРАЖЕНИЯ\n");
         return syntax_error(rd);
+    }
 
     while (is_op(rd->tokens, rd->idx, DIV) || is_op(rd->tokens, rd->idx, MUL))
     {
@@ -627,6 +662,7 @@ node_t * get_mul_div(recursive_descend_t *rd)
         if (right_node == NULL)
         {
             tree_dtor(left_node);
+            PRINT_COLOR(EXTRA_RED_, "НЕВЕРНАЯ ЗАПИСЬ ВЫРАЖЕНИЯ\n");
             return syntax_error(rd);
         }
 
@@ -640,7 +676,10 @@ node_t * get_exp(recursive_descend_t *rd)
 {
     node_t *left_node = get_fractions(rd);
     if (left_node == NULL)
+    {
+        PRINT_COLOR(EXTRA_RED_, "НЕВЕРНАЯ ЗАПИСЬ ВЫРАЖЕНИЯ\n");
         return syntax_error(rd);
+    }
 
     if (is_op(rd->tokens, rd->idx, EXP))
     {
@@ -650,6 +689,7 @@ node_t * get_exp(recursive_descend_t *rd)
         if (right_node == NULL)
         {
             tree_dtor(left_node);
+            PRINT_COLOR(EXTRA_RED_, "НЕВЕРНАЯ ЗАПИСЬ ВЫРАЖЕНИЯ\n");
             return syntax_error(rd);
         }
 
@@ -670,11 +710,15 @@ node_t * get_fractions(recursive_descend_t *rd)
         rd->idx++;
         node = get_add_sub(rd);
         if (node == NULL)
+        {
+            PRINT_COLOR(EXTRA_RED_, "НЕВЕРНОЕ СКОБОЧНОЕ ВЫРАЖЕНИЕ\n");
             return syntax_error(rd);
+        }
 
         if (!is_op(rd->tokens, rd->idx, CBR))
         {
             tree_dtor(node);
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ ЗАКРЫВАЮЩЕЙ СКОБКИ В ВЫРАЖЕНИИ\n");
             return syntax_error(rd);
         }
 
