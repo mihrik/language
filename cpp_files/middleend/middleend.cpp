@@ -1,4 +1,4 @@
-#include "../h_files/middleend.h"
+#include "../../h_files/middleend.h"
 
 error_codes read_child_me(FILE *fp, node_t **child, node_t *parent, name_table_t *names)
 {

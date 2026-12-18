@@ -1,6 +1,6 @@
-#include "../h_files/middleend.h"
-#include "../h_files/dump.h"
-#include "../h_files/diff.h"
+#include "../../h_files/middleend.h"
+#include "../../h_files/dump.h"
+#include "../../h_files/diff.h"
 
 int main(int argc, const char * const argv[])
 {

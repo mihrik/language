@@ -1,8 +1,8 @@
-#include "../h_files/tokenizator.h"
-#include "../h_files/dump.h"
-#include "../h_files/dsl.h"
-#include "../h_files/tree.h"
-#include "../h_files/middleend.h"
+#include "../../h_files/tokenizator.h"
+#include "../../h_files/dump.h"
+#include "../../h_files/dsl.h"
+#include "../../h_files/tree.h"
+#include "../../h_files/middleend.h"
 // readme в язык, в языке принудительное дифференцирование по иксу, икс резервная переменная
     // int x;
     // int y = x^2 + 1;
@@ -59,10 +59,7 @@ int main(int argc, const char * const argv[])
 
     tree_dtor(root);
 
-    for (size_t i = 0; i < name_table.size; i++)
-    {
-        free(name_table.names[i]);
-    }
+    free_table(&name_table);
     free_tokens(tokens, strlen(code) + 1);
     free(code);
 

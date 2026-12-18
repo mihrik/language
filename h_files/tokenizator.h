@@ -23,5 +23,10 @@ int get_arsign(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
 int get_end(size_t *idx, token_t *tokens, int *tokens_idx);
 int get_string(const char code[], size_t *idx, token_t *tokens, int *tokens_idx);
 void free_tokens(token_t *tokens, size_t size);
+token_t * text_analysis(const char *code, bool *has_error, token_t *tokens, size_t code_len);
+bool is_common_bracket(int elem);
+bool is_figure_bracket(int elem);
+bool is_digit(int elem);
+void skip_comments(const char *code, size_t *idx);
 
 #endif

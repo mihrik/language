@@ -223,6 +223,60 @@ node_t * get_statement(recursive_descend_t *rd)
     return node;
 }
 
+#define GET_OBR_(...) {\
+    if (!is_op(rd->tokens, rd->idx, OBR))\
+    {\
+        __VA_ARGS__\
+        return syntax_error(rd);\
+    }\
+    rd->idx++;\
+}
+
+#define GET_CBR_(...) {\
+    if (!is_op(rd->tokens, rd->idx, CBR))\
+    {\
+        __VA_ARGS__\
+        return syntax_error(rd);\
+    }\
+    rd->idx++;\
+}
+
+#define GET_FIGOBR_(...) {\
+    if (!is_op(rd->tokens, rd->idx, FIGOBR))\
+    {\
+        __VA_ARGS__\
+        return syntax_error(rd);\
+    }\
+    rd->idx++;\
+}
+
+#define GET_FIGCBR_(...) {\
+    if (!is_op(rd->tokens, rd->idx, FIGCBR))\
+    {\
+        __VA_ARGS__\
+        return syntax_error(rd);\
+    }\
+    rd->idx++;\
+}
+
+#define GET_RET_(...) {\
+    if (!is_op(rd->tokens, rd->idx, RET))\
+    {\
+        __VA_ARGS__\
+        return syntax_error(rd);\
+    }\
+    rd->idx++;\
+}
+
+#define GET_END_(...) {\
+    if (!is_op(rd->tokens, rd->idx, END))\
+    {\
+        __VA_ARGS__\
+        return syntax_error(rd);\
+    }\
+    rd->idx++;\
+}
+
 node_t * get_call(recursive_descend_t *rd)
 {
     node_t *name = NULL;
@@ -231,12 +285,7 @@ node_t * get_call(recursive_descend_t *rd)
     if (is_op(rd->tokens, rd->idx, CALL))
     {
         rd->idx++;
-
-        if (!is_op(rd->tokens, rd->idx, OBR))
-        {
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_OBR_()
 
         name = get_variable_rd(rd);
         if (name == NULL)
@@ -244,19 +293,8 @@ node_t * get_call(recursive_descend_t *rd)
             return syntax_error(rd);
         }
 
-        if (!is_op(rd->tokens, rd->idx, CBR))
-        {
-            tree_dtor(name);
-            return syntax_error(rd);
-        }
-        rd->idx++;
-
-        if (!is_op(rd->tokens, rd->idx, OBR))
-        {
-            tree_dtor(name);
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_CBR_(tree_dtor(name);)
+        GET_OBR_(tree_dtor(name);)
 
         params = get_params(rd);
         if (rd->has_error)
@@ -265,13 +303,7 @@ node_t * get_call(recursive_descend_t *rd)
             return NULL;
         }
 
-        if (!is_op(rd->tokens, rd->idx, CBR))
-        {
-            tree_dtor(name);
-            tree_dtor(params);
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_CBR_(tree_dtor(name); tree_dtor(params);)
 
         node_t *call = _CALL(name, params);
 
@@ -333,11 +365,7 @@ node_t * get_def(recursive_descend_t *rd)
     {
         rd->idx++;
 
-        if (!is_op(rd->tokens, rd->idx, OBR))
-        {
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_OBR_()
 
         name = get_variable_rd(rd);
         if (name == NULL)
@@ -345,18 +373,8 @@ node_t * get_def(recursive_descend_t *rd)
             return syntax_error(rd);
         }
 
-        if (!is_op(rd->tokens, rd->idx, CBR))
-        {
-            tree_dtor(name);
-            return syntax_error(rd);
-        }
-        rd->idx++;
-        if (!is_op(rd->tokens, rd->idx, FIGOBR))
-        {
-            tree_dtor(name);
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_CBR_(tree_dtor(name);)
+        GET_FIGOBR_(tree_dtor(name);)
 
         definition = get_statement(rd);
         if (definition == NULL)
@@ -364,13 +382,8 @@ node_t * get_def(recursive_descend_t *rd)
             tree_dtor(name);
             return syntax_error(rd);
         }
-        if (!is_op(rd->tokens, rd->idx, RET))
-        {
-            tree_dtor(name);
-            tree_dtor(definition);
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_RET_(tree_dtor(name); tree_dtor(definition);)
+
         node_t *ret = _RET(get_add_sub(rd));
         if (!is_op(rd->tokens, rd->idx, END))
         {
@@ -380,14 +393,7 @@ node_t * get_def(recursive_descend_t *rd)
             return syntax_error(rd);
         }
         rd->idx++;
-        if (!is_op(rd->tokens, rd->idx, FIGCBR))
-        {
-            tree_dtor(ret);
-            tree_dtor(name);
-            tree_dtor(definition);
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_FIGCBR_(tree_dtor(ret); tree_dtor(name); tree_dtor(definition);)
 
         node_t *tail = definition;
         while (tail->right_child != NULL)
@@ -421,11 +427,7 @@ node_t * get_for(recursive_descend_t *rd)
     {
         rd->idx++;
 
-        if (!is_op(rd->tokens, rd->idx, OBR))
-        {
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_OBR_()
 
         init = get_assignment(rd);
         if (init == NULL)
@@ -439,13 +441,8 @@ node_t * get_for(recursive_descend_t *rd)
             tree_dtor(init);
             return syntax_error(rd);
         }
-        if (!is_op(rd->tokens, rd->idx, END))
-        {
-            tree_dtor(lim);
-            tree_dtor(init);
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_END_(tree_dtor(lim); tree_dtor(init);)
+
 
         incr = get_assignment(rd);
         if (incr == NULL)
@@ -454,23 +451,9 @@ node_t * get_for(recursive_descend_t *rd)
             tree_dtor(lim);
             return syntax_error(rd);
         }
-        if (!is_op(rd->tokens, rd->idx, CBR))
-        {
-            tree_dtor(init);
-            tree_dtor(lim);
-            tree_dtor(incr);
-            return syntax_error(rd);
-        }
-        rd->idx++;
 
-        if (!is_op(rd->tokens, rd->idx, FIGOBR))
-        {
-            tree_dtor(init);
-            tree_dtor(lim);
-            tree_dtor(incr);
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_CBR_(tree_dtor(init); tree_dtor(lim); tree_dtor(incr);)
+        GET_FIGOBR_(tree_dtor(init); tree_dtor(lim); tree_dtor(incr);)
 
         tasks = get_statement(rd);
 
@@ -481,16 +464,8 @@ node_t * get_for(recursive_descend_t *rd)
             tree_dtor(incr);
             return syntax_error(rd);
         }
+        GET_FIGCBR_(tree_dtor(init); tree_dtor(lim); tree_dtor(incr); tree_dtor(tasks);)
 
-        if (!is_op(rd->tokens, rd->idx, FIGCBR))
-        {
-            tree_dtor(init);
-            tree_dtor(lim);
-            tree_dtor(incr);
-            tree_dtor(tasks);
-            return syntax_error(rd);
-        }
-        rd->idx++;
         node_t *op1 = _OP(tasks, incr);
         op_node = _OP(NULL, NULL);
 
@@ -517,11 +492,7 @@ node_t * get_while(recursive_descend_t *rd)
     {
         rd->idx++;
 
-        if (!is_op(rd->tokens, rd->idx, OBR))
-        {
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_OBR_()
 
         cond = get_add_sub(rd);
         if (cond == NULL)
@@ -529,19 +500,8 @@ node_t * get_while(recursive_descend_t *rd)
             return syntax_error(rd);
         }
 
-        if (!is_op(rd->tokens, rd->idx, CBR))
-        {
-            tree_dtor(cond);
-            return syntax_error(rd);
-        }
-        rd->idx++;
-
-        if (!is_op(rd->tokens, rd->idx, FIGOBR))
-        {
-            tree_dtor(cond);
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_CBR_(tree_dtor(cond);)
+        GET_FIGOBR_(tree_dtor(cond);)
 
         tasks = get_statement(rd);
 
@@ -551,13 +511,7 @@ node_t * get_while(recursive_descend_t *rd)
             return syntax_error(rd);
         }
 
-        if (!is_op(rd->tokens, rd->idx, FIGCBR))
-        {
-            tree_dtor(cond);
-            tree_dtor(tasks);
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_FIGCBR_(tree_dtor(cond); tree_dtor(tasks);)
 
         op_node = _OP(NULL, NULL);
         op_node->left_child = _WHILE(cond, tasks);
@@ -582,11 +536,7 @@ node_t * get_if(recursive_descend_t *rd)
     {
         rd->idx++;
 
-        if (!is_op(rd->tokens, rd->idx, OBR))
-        {
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_OBR_()
 
         cond = get_add_sub(rd);
         if (cond == NULL)
@@ -594,35 +544,17 @@ node_t * get_if(recursive_descend_t *rd)
             return syntax_error(rd);
         }
 
-        if (!is_op(rd->tokens, rd->idx, CBR))
-        {
-            tree_dtor(cond);
-            return syntax_error(rd);
-        }
-        rd->idx++;
-
-        if (!is_op(rd->tokens, rd->idx, FIGOBR))
-        {
-            tree_dtor(cond);
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_CBR_(tree_dtor(cond);)
+        GET_FIGOBR_(tree_dtor(cond);)
 
         tasks = get_statement(rd);
-
         if (tasks == NULL)
         {
             tree_dtor(cond);
             return syntax_error(rd);
         }
 
-        if (!is_op(rd->tokens, rd->idx, FIGCBR))
-        {
-            tree_dtor(cond);
-            tree_dtor(tasks);
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_FIGCBR_(tree_dtor(cond); tree_dtor(tasks);)
 
         op_node = _OP(NULL, NULL);
         op_node->left_child = _IF(cond, tasks);
@@ -659,13 +591,8 @@ node_t * get_assignment(recursive_descend_t *rd)
             return syntax_error(rd);
         }
 
-        if (!is_op(rd->tokens, rd->idx, END))
-        {
-            tree_dtor(var);
-            tree_dtor(expr);
-            return syntax_error(rd);
-        }
-        rd->idx++;
+        GET_END_(tree_dtor(var); tree_dtor(expr);)
+
         op_node = _OP(NULL, NULL);
         op_node->left_child = _EQ(var, expr);
         op_node->right_child = get_statement(rd);
@@ -989,3 +916,9 @@ int find_or_add_name(name_table_t *table, const char *name)
     table->names[table->size++] = copy;
     return id;
 }
+
+#undef GET_OBR_
+#undef GET_CBR_
+#undef GET_FIGOBR_
+#undef GET_FIGCBR_
+#undef GET_END_

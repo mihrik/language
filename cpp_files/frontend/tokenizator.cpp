@@ -1,6 +1,7 @@
-#include "../h_files/tokenizator.h"
-#include "../h_files/dsl.h"
-#include "../h_files/tree.h"
+#include "../../h_files/tokenizator.h"
+#include "../../h_files/dsl.h"
+#include "../../h_files/tree.h"
+#include "../../h_files/middleend.h"
 
 
 char * read_code(const char *name)
@@ -59,7 +60,7 @@ bool allowed_symbol_after_digit(const char *code, int idx)
 
     return finish_symbol || space || fraction || arsign;
 }
-// TODO
+
 int tokens_get_num(const char code[], size_t *idx, token_t *tokens, int *tokens_idx) // TODO error_codes
 {
     int ofs = -1;
@@ -129,7 +130,7 @@ int get_arsign(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
     return 1;
 }
 
-int get_end(size_t *idx, token_t *tokens, int *tokens_idx) // TODO error_codes
+int get_end(size_t *idx, token_t *tokens, int *tokens_idx)
 {
     tokens[*tokens_idx].node = _END;
     tokens[*tokens_idx].start_idx = *idx;
@@ -142,39 +143,69 @@ int get_end(size_t *idx, token_t *tokens, int *tokens_idx) // TODO error_codes
 
 int get_string(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
 {
-            char *buffer = NULL;
-            int ofs = -1;
-            sscanf(code + *idx, "%m[A-Za-z_]%n", &buffer, &ofs);
-            if (ofs == -1)
-            {
-                return 0;
-            }
-            tokens[*tokens_idx].start_idx = *idx;
-            arithmetic_op op = get_complex_op(buffer);
-            *idx += (size_t)ofs;
-            tokens[*tokens_idx].end_idx = *idx;
-            free(buffer);
-            if (op == UKS)
-            {
-                tokens[*tokens_idx].node = node_ctor(0, VAR, NULL, NULL);
-            }
-            else
-            {
-                tokens[*tokens_idx].node = node_ctor(op, OP, NULL, NULL);
-            }
-            (*tokens_idx)++;
+    char *buffer = NULL;
+    int ofs = -1;
+    sscanf(code + *idx, "%m[A-Za-z_]%n", &buffer, &ofs);
+    if (ofs == -1)
+    {
+        return 0;
+    }
+    tokens[*tokens_idx].start_idx = *idx;
+    arithmetic_op op = get_complex_op(buffer);
+    *idx += (size_t)ofs;
+    tokens[*tokens_idx].end_idx = *idx;
+    free(buffer);
+    if (op == UKS)
+    {
+        tokens[*tokens_idx].node = node_ctor(0, VAR, NULL, NULL);
+    }
+    else
+    {
+        tokens[*tokens_idx].node = node_ctor(op, OP, NULL, NULL);
+    }
+    (*tokens_idx)++;
 
-            return 1;
+    return 1;
 }
 
-token_t * get_tokens(const char *code, bool *has_error)
+#define HANDLE_ERROR_ {\
+    tokens[tokens_idx].has_error = true;\
+    tokens[tokens_idx].start_idx = idx;\
+    tokens[tokens_idx].end_idx = idx + 1;\
+    *has_error = true;\
+    return tokens;\
+}
+
+bool is_common_bracket(int elem)
+{
+    return elem == ')' || elem == '(';
+}
+
+bool is_figure_bracket(int elem)
+{
+    return elem == '}' || elem == '{';
+}
+
+bool is_digit(int elem)
+{
+    return  '0' <= elem && elem <= '9';
+}
+
+void skip_comments(const char *code, size_t *idx)
+{
+    while (code[*idx] != '>' && code[*idx] != '\0')
+    {
+        (*idx)++;
+    }
+
+    if (code[*idx] == '>')
+        (*idx)++;
+}
+
+token_t * text_analysis(const char *code, bool *has_error, token_t *tokens, size_t code_len)
 {
     size_t idx = 0;
     int tokens_idx = 0;
-    size_t code_len = strlen(code);
-    token_t *tokens = (token_t *) calloc(code_len + 1, sizeof(token_t));
-    if (tokens == NULL)
-        return NULL;
 
     SKIP_;
     while (code[idx] != '\0')
@@ -182,28 +213,20 @@ token_t * get_tokens(const char *code, bool *has_error)
         if (idx >= code_len)
             return NULL;
 
-        if ('0' <= code[idx] && code[idx] <= '9')
+        if (is_digit(code[idx]))
         {
             if (tokens_get_num(code, &idx, tokens, &tokens_idx) == 0)
-            {
-                tokens[tokens_idx].start_idx = idx;
-                tokens[tokens_idx].end_idx = idx + 1;
-                tokens[tokens_idx].has_error = true;
-                *has_error = true;
-                return tokens;
-            }
+                HANDLE_ERROR_
         }
-        else if (code[idx] == ')' || code[idx] == '(')
+        else if (is_common_bracket(code[idx]))
         {
             get_bracket(code, &idx, tokens, &tokens_idx);
         }
-        else if (code[idx] == '}' || code[idx] == '{')
+        else if (is_figure_bracket(code[idx]))
         {
             get_figure_bracket(code, &idx, tokens, &tokens_idx);
         }
-        else if (code[idx] == '+' || code[idx] == '-'
-            || code[idx] == '/' || code[idx] == '*'
-            || code[idx] == '^' || code[idx] == '=')
+        else if (is_arsign_me(code[idx]))
         {
             get_arsign(code, &idx, tokens, &tokens_idx);
         }
@@ -211,22 +234,32 @@ token_t * get_tokens(const char *code, bool *has_error)
         {
             get_end(&idx, tokens, &tokens_idx);
         }
+        else if (code[idx] == '<')
+        {
+            skip_comments(code, &idx);
+        }
         else
         {
             if (get_string(code, &idx, tokens, &tokens_idx) != 1)
-            {
-                tokens[tokens_idx].has_error = true;
-                tokens[tokens_idx].start_idx = idx;
-                tokens[tokens_idx].end_idx = idx + 1;
-                *has_error = true;
-                return tokens;
-            }
+                HANDLE_ERROR_
         }
         SKIP_;
     }
 
     return tokens;
 }
+
+token_t * get_tokens(const char *code, bool *has_error)
+{
+    size_t code_len = strlen(code);
+    token_t *tokens = (token_t *) calloc(code_len + 1, sizeof(token_t));
+    if (tokens == NULL)
+        return NULL;
+
+    return text_analysis(code, has_error, tokens, code_len);
+}
+
+#undef HANDLE_ERROR_
 
 void free_tokens(token_t *tokens, size_t size)
 {

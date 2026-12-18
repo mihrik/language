@@ -1,4 +1,4 @@
-#include "../h_files/assembler.h"
+#include "../../h_files/assembler.h"
 #include <string.h>
 
 int main(int argc, const char * const argv[])

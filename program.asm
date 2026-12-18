@@ -1,5 +1,5 @@
 :func0
-PUSH 4
+PUSH 3
 POP [1]
 PUSH [1]
 POP [2]

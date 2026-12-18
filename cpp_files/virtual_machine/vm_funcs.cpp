@@ -1,10 +1,10 @@
-#include "../h_files/vm.h"
+#include "../../h_files/vm.h"
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <stdbool.h>
-#include "../h_files/assembler.h"
+#include "../../h_files/assembler.h"
 
 error_codes (*to_execute[])(vm_t *vm) =
 {

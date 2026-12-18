@@ -1,4 +1,4 @@
-#include "../h_files/assembler.h"
+#include "../../h_files/assembler.h"
 #include <string.h>
 
 data_hash cmd_hashes[] =
