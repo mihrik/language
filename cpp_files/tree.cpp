@@ -74,7 +74,7 @@ node_t * node_ctor(double value, type_t type, node_t *left_child, node_t *right_
     {
         case OP : tmp->value.op     = (arithmetic_op)value; break;
         case NUM: tmp->value.number = value; break;
-        case VAR: tmp->value.var    = (variable)value; break;
+        case VAR: tmp->value.var    = (int)value; break;
         case SST: tmp->value.sub    = (int)value; break;
         default : PRINT_COLOR(EXTRA_RED_, "UNKNOWN VALUE TYPE WHILE DOING node_ctor\n"); return NULL;
     }

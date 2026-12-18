@@ -475,10 +475,10 @@ void var_latex_dump(FILE *tex, node_t **root)
 {
     switch ((*root)->value.var)
     {
-        case VAR_X: fprintf(tex, "{%c}", 'x'); break;
-        case VAR_Y: fprintf(tex, "{%c}", 'y'); break;
-        case VAR_Z: fprintf(tex, "{%c}", 'z'); break;
-        case UKV  : break;
+        case 'x': fprintf(tex, "{%c}", 'x'); break;
+        case 'y': fprintf(tex, "{%c}", 'y'); break;
+        case 'z': fprintf(tex, "{%c}", 'z'); break;
+        default : break;
     }
 }
 

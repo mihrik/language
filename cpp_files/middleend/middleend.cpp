@@ -152,7 +152,7 @@ error_codes variable_analysis_me(const char *name, node_t *node, name_table_t *n
         return WRONG_INPUT;
 
     node->type = VAR;
-    node->value.var = (variable)id;
+    node->value.var = (int)id;
 
     return SUCCESSFUL_RETURN;
 }

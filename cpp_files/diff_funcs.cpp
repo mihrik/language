@@ -68,32 +68,32 @@ double eval_equation(node_t *root, double x_meaning)
 
 #undef RETURN_EVAL_NODE_
 
-node_t * diff_add(const node_t *node, variable var)
+node_t * diff_add(const node_t *node, int var)
 {
     return _ADD(_DL, _DR);
 }
 
-node_t * diff_sub(const node_t *node, variable var)
+node_t * diff_sub(const node_t *node, int var)
 {
     return _SUB(_DL, _DR);
 }
 
-node_t * diff_mul(const node_t *node, variable var)
+node_t * diff_mul(const node_t *node, int var)
 {
     return _ADD(_MUL(_DL, _CR), _MUL(_CL, _DR));
 }
 
-node_t * diff_div(const node_t *node, variable var)
+node_t * diff_div(const node_t *node, int var)
 {
     return _DIV(_SUB(_MUL(_DL, _CR), _MUL(_CL, _DR)), _MUL(_CR, _CR));
 }
 
-node_t * diff_log(const node_t *node, variable var)
+node_t * diff_log(const node_t *node, int var)
 {
     return _DIV(_SUB(_DIV(_MUL(_DR, _LN(_CL)), _CR), _DIV(_MUL(_DL, _LN(_CR)), _CL)), _MUL(_LN(_CL), _LN(_CL)));
 }
 
-node_t * diff_exp(const node_t *node, variable var)
+node_t * diff_exp(const node_t *node, int var)
 {
     if (is_num(node->right_child))
         return _MUL(_DL, _MUL(_CR, _EXP(_CL, _SUB(_CR, _NUM(1)))));
@@ -101,67 +101,67 @@ node_t * diff_exp(const node_t *node, variable var)
     return _MUL(_EXP(_CL, _CR), _ADD(_DIV(_MUL(_CR, _DL), _CL), _MUL(_LN(_CL), _DR)));
 }
 
-node_t * diff_sin(const node_t *node, variable var)
+node_t * diff_sin(const node_t *node, int var)
 {
     return _MUL(_DL, _COS(_CL));
 }
 
-node_t * diff_cos(const node_t *node, variable var)
+node_t * diff_cos(const node_t *node, int var)
 {
     return _SUB(_NUM(0), _MUL(_DL, _SIN(_CL)));
 }
 
-node_t * diff_tan(const node_t *node, variable var)
+node_t * diff_tan(const node_t *node, int var)
 {
     return _MUL(_DL, _DIV(_NUM(1), _EXP(_COS(_CL), _NUM(2))));
 }
 
-node_t * diff_cot(const node_t *node, variable var)
+node_t * diff_cot(const node_t *node, int var)
 {
     return _SUB(_NUM(0), _MUL(_DL, _DIV(_NUM(1), _EXP(_SIN(_CL), _NUM(2)))));
 }
 
-node_t * diff_arcsin(const node_t *node, variable var)
+node_t * diff_arcsin(const node_t *node, int var)
 {
     return _MUL(_DL, _DIV(_NUM(1), _EXP(_SUB(_NUM(1), _EXP(_CL, _NUM(2))), _NUM(0.5))));
 }
 
-node_t * diff_arccos(const node_t *node, variable var)
+node_t * diff_arccos(const node_t *node, int var)
 {
     return _MUL(_NUM(-1), _MUL(_DL, _DIV(_NUM(1), _EXP(_SUB(_NUM(1), _EXP(_CL, _NUM(2))), _NUM(0.5)))));
 }
 
-node_t * diff_arctan(const node_t *node, variable var)
+node_t * diff_arctan(const node_t *node, int var)
 {
     return _MUL(_DL, _DIV(_NUM(1), _ADD(_NUM(1), _EXP(_CL, _NUM(2)))));
 }
 
-node_t * diff_arccot(const node_t *node, variable var)
+node_t * diff_arccot(const node_t *node, int var)
 {
     return _MUL(_NUM(-1), _MUL(_DL, _DIV(_NUM(1), _ADD(_NUM(1), _EXP(_CL, _NUM(2))))));
 }
 
-node_t * diff_sh(const node_t *node, variable var)
+node_t * diff_sh(const node_t *node, int var)
 {
     return _MUL(_DL, _CH(_CL));
 }
 
-node_t * diff_ch(const node_t *node, variable var)
+node_t * diff_ch(const node_t *node, int var)
 {
     return _MUL(_DL, _SH(_CL));
 }
 
-node_t * diff_th(const node_t *node, variable var)
+node_t * diff_th(const node_t *node, int var)
 {
     return _MUL(_DL, _DIV(_NUM(1), _EXP(_CH(_CL), _NUM(2))));
 }
 
-node_t * diff_cth(const node_t *node, variable var)
+node_t * diff_cth(const node_t *node, int var)
 {
     return _SUB(_NUM(0), _MUL(_DL, _DIV(_NUM(1), _EXP(_SH(_CL), _NUM(2)))));
 }
 
-node_t * differentiate_op(const node_t *node, variable var)
+node_t * differentiate_op(const node_t *node, int var)
 {
     switch (node->value.op)
     {
@@ -205,7 +205,7 @@ node_t * differentiate_op(const node_t *node, variable var)
     return NULL;
 }
 
-node_t * diff(const node_t *node, variable var)
+node_t * diff(const node_t *node, int var)
 {
     switch (node->type)
     {
@@ -218,7 +218,7 @@ node_t * diff(const node_t *node, variable var)
     return NULL;
 }
 
-node_t * find_derivative(node_t *node, bool *error, variable var)
+node_t * find_derivative(node_t *node, bool *error, int var)
 {
     node_t *derivative = diff(node, var);
     simplifier(&derivative, error);

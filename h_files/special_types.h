@@ -46,14 +46,6 @@ typedef enum arithmetic_op
     UKS = 666
 } arithmetic_op;
 
-typedef enum variable
-{
-    VAR_X = 1,
-    VAR_Y = 2,
-    VAR_Z = 3,
-    UKV   = 4
-} variable;
-
 typedef enum get_params_mode
 {
     CALL_M = 1,
@@ -79,7 +71,7 @@ typedef union val_type
 {
     double number;
     arithmetic_op op;
-    variable var;
+    int var;
     int sub;
 } val_type;
 

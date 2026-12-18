@@ -64,7 +64,7 @@ int main(int argc, const char * const argv[])
     print_html(root, *rd.names, FNAME, PIC_NAME);
 
     FILE *fp = fopen("txt_files/tree.txt", "w");
-    print_tree(fp, root, rd.names);
+    print_tree(fp, root, names);
     fclose(fp);
 
     tree_dtor(root);
