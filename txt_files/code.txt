@@ -1,4 +1,4 @@
-def (main)
+def (main) (init a; init b; init c)
 {
     init x = 5;
     init i = x; <факториальный цикл>
@@ -8,6 +8,5 @@ def (main)
         x = x * i;
     }
 
-    init y = call (f)(1;2);;
     return x;
 }

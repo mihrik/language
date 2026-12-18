@@ -183,6 +183,7 @@ node_t * get_def(recursive_descend_t *rd)
 {
     node_t *op_node = NULL;
     node_t *name = NULL;
+    node_t *params = NULL;
     node_t *definition = NULL;
 
     if (is_op(rd->tokens, rd->idx, DEF))
@@ -199,21 +200,36 @@ node_t * get_def(recursive_descend_t *rd)
         }
 
         GET_CBR_(tree_dtor(name);)
-        GET_FIGOBR_(tree_dtor(name);)
+        GET_OBR_(tree_dtor(name);)
+
+        params = get_params(rd);
+        if (params == NULL)
+        {
+            tree_dtor(name);
+            PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВУЮТ АРГУМЕНТЫ ОПРЕДЕЛЕНИЯ ФУНКЦИИ\n");
+            return syntax_error(rd);
+        }
+
+        GET_CBR_(tree_dtor(params); tree_dtor(name);)
+
+        node_t *inner_part = _OP(name, params);
+
+        GET_FIGOBR_(tree_dtor(inner_part);)
 
         definition = get_statement(rd);
         if (definition == NULL)
         {
-            tree_dtor(name);
+            tree_dtor(inner_part);
+
             PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ ОПРЕДЕЛЕНИЯ ФУНКЦИИ\n");
             return syntax_error(rd);
         }
-        GET_RET_(tree_dtor(name); tree_dtor(definition);)
+        GET_RET_(tree_dtor(inner_part); tree_dtor(definition);)
 
         node_t *ret = _RET(get_add_sub(rd));
 
-        GET_END_(tree_dtor(ret); tree_dtor(name); tree_dtor(definition);)
-        GET_FIGCBR_(tree_dtor(ret); tree_dtor(name); tree_dtor(definition);)
+        GET_END_(tree_dtor(ret); tree_dtor(inner_part); tree_dtor(definition);)
+        GET_FIGCBR_(tree_dtor(ret); tree_dtor(inner_part); tree_dtor(definition);)
 
         node_t *tail = definition;
         while (tail->right_child != NULL)
@@ -223,7 +239,7 @@ node_t * get_def(recursive_descend_t *rd)
 
         op_node = _OP(NULL, NULL);
 
-        op_node->left_child = _DEF(name, definition);
+        op_node->left_child = _DEF(inner_part, definition);
         op_node->right_child = get_def(rd);
         if (rd->has_error)
         {
