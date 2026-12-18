@@ -868,11 +868,18 @@ int find_or_add_name(recursive_descend_t *rd, const char *name, get_var_mode mod
 
     int id = 0;
     int cur_table = rd->visibilities.data[rd->visibilities.size];
+    if (mode == ANY)
+        cur_table = 0;
     name_table_t *table = rd->names[cur_table];
     id = find_name(*table, name);
 
     if (id >= 0)
-        return -1;
+    {
+        if (mode == STRT)
+            return -1;
+
+        return cur_table * MAX_NAMES_QUANTITY + id;
+    }
 
     if (table->size >= table->capacity)
         return -1;
@@ -886,15 +893,22 @@ int find_or_add_name(recursive_descend_t *rd, const char *name, get_var_mode mod
 
 error_codes enter_visibility(recursive_descend_t *rd, table_type type)
 {
+    if (rd->cur_table + 1 == MAX_NAME_TABLES_QUANTITY)
+    {
+        rd->has_error = true;
+        return TOO_MANY_NAMES;
+    }
     rd->cur_table++;
     rd->names[rd->cur_table]->type = type;
     STACK_PUSH(&rd->visibilities, rd->cur_table);
+    return SUCCESSFUL_RETURN;
 }
 
 error_codes quit_visibility(recursive_descend_t *rd)
 {
     int rtrn = 0;
     STACK_POP(&rd->visibilities, &rtrn);
+    return SUCCESSFUL_RETURN;
 }
 
 #undef GET_OBR_

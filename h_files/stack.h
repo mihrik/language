@@ -51,7 +51,8 @@ typedef enum error_codes
     WRONG_INPUT                   = 36,
     NO_VARIABLE_FOUND             = 37,
     NO_OPERATION_FOUND            = 38,
-    WRONG_TREE_STRUCTURE          = 29
+    WRONG_TREE_STRUCTURE          = 39,
+    TOO_MANY_NAMES                = 40
 } error_codes;
 
 #ifdef STACK_ON_DEBUG

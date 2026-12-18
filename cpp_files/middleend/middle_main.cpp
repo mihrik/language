@@ -13,7 +13,11 @@ int main(int argc, const char * const argv[])
     FILE *fp = fopen(argv[1], "r");
 
     char *names[MAX_NAMES_QUANTITY] = {};
-    name_table_t table = {.names = names, .size = 0, .capacity = MAX_NAMES_QUANTITY};
+    name_table_t table = {.names = {}, .size = 0, .capacity = MAX_NAMES_QUANTITY};
+    for (size_t i = 0; i < MAX_NAMES_QUANTITY; i++)
+    {
+        table.names[i] = names[i];
+    }
 
     node_t *node = NULL;
     error_codes err = read_equation_me(fp, &node, NULL, &table);

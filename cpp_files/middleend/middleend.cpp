@@ -147,7 +147,7 @@ error_codes operation_analysis_me(char user_input[], node_t *node)
 
 error_codes variable_analysis_me(const char *name, node_t *node, name_table_t *names)
 {
-    int id = find_or_add_name(names, name, ANY);
+    int id = find_or_add_name_me(names, name, ANY);
     if (id < 0)
         return WRONG_INPUT;
 
@@ -207,4 +207,28 @@ bool is_op_me(node_t *node)
 bool node_is_number_me(node_t *node, double num)
 {
     return node->type == NUM && is_zero(node->value.number - num);
+}
+
+int find_or_add_name_me(name_table_t *table, const char *name, get_var_mode mode)
+{
+    int id = find_name(*table, name);
+
+    if (id >= 0)
+    {
+        if (mode == STRT)
+            return -1;
+        else
+            return id;
+    }
+    if (id < 0 && mode == CHNG)
+        return -1;
+
+    if (table->size >= table->capacity)
+        return -1;
+
+    char *copy = strdup(name);
+
+    id = (int)table->size;
+    table->names[table->size++] = copy;
+    return id;
 }
