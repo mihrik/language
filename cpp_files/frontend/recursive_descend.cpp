@@ -826,6 +826,9 @@ int find_bad_token(token_t *tokens)
 
 void free_table(name_table_t *table)
 {
+    if (table == NULL)
+        return;
+
     for (size_t i = 0; i < table->size; i++)
     {
         free(table->names[i]);
@@ -833,6 +836,14 @@ void free_table(name_table_t *table)
     }
 
     table->size = 0;
+}
+
+void free_tables(name_table_t *names[])
+{
+    for (size_t i = 0; i < MAX_NAME_TABLES_QUANTITY; i++)
+    {
+        free_table(names[i]);
+    }
 }
 
 int find_or_add_name(recursive_descend_t *rd, const char *name, get_var_mode mode)

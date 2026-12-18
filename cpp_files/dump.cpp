@@ -57,7 +57,7 @@ static node_t * substitutions[ENG_ALPHABET_POWER] = {};
 static int pic_num = 0;
 static int node_num = 0;
 
-int print_spears(node_t *root, name_table_t name_table, FILE *png)
+int print_spears(node_t *root, name_table_t name_table[MAX_NAME_TABLES_QUANTITY], FILE *png)
 {
     node_num++;
 
@@ -87,7 +87,7 @@ int print_spears(node_t *root, name_table_t name_table, FILE *png)
     return 1;
 }
 
-int prepare_png(node_t *root, name_table_t name_table, const char fname[])
+int prepare_png(node_t *root, name_table_t name_table[MAX_NAME_TABLES_QUANTITY], const char fname[])
 {
 
     FILE *png = fopen(fname, "w+");
@@ -111,7 +111,7 @@ int prepare_png(node_t *root, name_table_t name_table, const char fname[])
     return 1;
 }
 
-int print_html(node_t *root, name_table_t name_table, const char fname[], const char pic_name[])
+int print_html(node_t *root, name_table_t name_table[MAX_NAME_TABLES_QUANTITY], const char fname[], const char pic_name[])
 {
     FILE *png = NULL;
     if (pic_num == 0)
@@ -157,9 +157,10 @@ void dump_num(FILE *png, node_t *root)
     fprintf(png, "  label = \"%s\"; ]\n\n", x);\
 }
 
-void dump_var(FILE *png, node_t *root, name_table_t name_table)
+void dump_var(FILE *png, node_t *root, name_table_t name_table[MAX_NAME_TABLES_QUANTITY])
 {
-    PRINT_VAR_NODE_(name_table.names[root->value.var]);
+    int id = root->value.var;
+    PRINT_VAR_NODE_(name_table[id / MAX_NAMES_QUANTITY].names[id % MAX_NAMES_QUANTITY]);
 }
 
 #undef PRINT_VAR_NODE_
@@ -171,7 +172,7 @@ void dump_op(FILE *png, node_t *root)
 }
 
 
-void dump_val(FILE *png, name_table_t name_table, node_t *root)
+void dump_val(FILE *png, name_table_t name_table[MAX_NAME_TABLES_QUANTITY], node_t *root)
 {
     switch (root->type)
     {
@@ -524,7 +525,7 @@ void latex_dump_substitutions(FILE *tex)
     clear_substitutions();
 }
 
-void print_tree(FILE *fp, const node_t *root, const name_table_t *names)
+void print_tree(FILE *fp, const node_t *root, name_table_t names[MAX_NAME_TABLES_QUANTITY])
 {
     assert(fp);
     assert(names);
@@ -537,8 +538,13 @@ void print_tree(FILE *fp, const node_t *root, const name_table_t *names)
 
     switch (root->type)
     {
-        case NUM: fprintf(fp, "%.17g", root->value.number); return;
-        case VAR: fputs(names->names[root->value.var], fp); return;
+        case NUM: fprintf(fp, "%lg", root->value.number); return;
+        case VAR:
+        {
+            int id = root->value.var;
+            name_table_t table = names[id / MAX_NAMES_QUANTITY];
+            fputs(table.names[id % MAX_NAMES_QUANTITY], fp); return;
+        }
         case SST: fputc(root->value.sub, fp); return;
         case OP : break;
     }

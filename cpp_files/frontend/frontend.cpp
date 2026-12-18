@@ -36,6 +36,7 @@ int main(int argc, const char * const argv[])
     {
         PRINT_COLOR(EXTRA_RED_, "ОШИБКА ТОКЕНИЗАЦИИ, ДЛЯ ДОПОЛНИТЕЛЬНОЙ ИНФОРМАЦИИ ПОСМОТРИТЕ logfile.log\n");
         create_log(code, tokens);
+        STACK_DTOR(&rd.visibilities, SUCCESSFUL_RETURN);
         free_tokens(tokens, strlen(code) + 1);
         free(code);
         return -1;
@@ -47,21 +48,23 @@ int main(int argc, const char * const argv[])
     {
         PRINT_COLOR(EXTRA_RED_, "ОШИБКА ПАРСИНГА, ДЛЯ ДОПОЛНИТЕЛЬНОЙ ИНФОРМАЦИИ ПОСМОТРИТЕ logfile.log\n");
         create_log(code, tokens);
-        free_table(&name_table);
+        free_tables(rd.names);
+        STACK_DTOR(&rd.visibilities, SUCCESSFUL_RETURN);
         free_tokens(tokens, strlen(code) + 1);
         free(code);
         return -1;
 
     }
-    print_html(root, name_table, FNAME, PIC_NAME);
+    print_html(root, *rd.names, FNAME, PIC_NAME);
 
     FILE *fp = fopen("txt_files/tree.txt", "w");
     print_tree(fp, root, rd.names);
     fclose(fp);
 
     tree_dtor(root);
+    STACK_DTOR(&rd.visibilities, SUCCESSFUL_RETURN);
 
-    free_table(&name_table);
+    free_tables(rd.names);
     free_tokens(tokens, strlen(code) + 1);
     free(code);
 
