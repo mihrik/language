@@ -40,6 +40,8 @@ node_t *get_params(recursive_descend_t *rd, get_params_mode mode);
 node_t * get_call(recursive_descend_t *rd);
 int find_or_add_name(name_table_t *table, const char *name, get_var_mode mode);
 node_t * get_init(recursive_descend_t *rd);
+error_codes enter_visibility(recursive_descend_t *rd, table_type type);
+error_codes quit_visibility(recursive_descend_t *rd);
 
 
 #endif

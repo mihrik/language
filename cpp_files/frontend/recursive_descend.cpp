@@ -86,6 +86,12 @@ node_t * get_statement(recursive_descend_t *rd)
     if (node != NULL)
     {
         GET_END_(tree_dtor(node);)
+        node->right_child = get_statement(rd);
+        if (rd->has_error)
+        {
+            tree_dtor(node);
+            return NULL;
+        }
         return node;
     }
 
@@ -194,6 +200,7 @@ node_t * get_def(recursive_descend_t *rd)
 
     if (is_op(rd->tokens, rd->idx, DEF))
     {
+        enter_visibility(rd, FUNC_TYPE);
         rd->idx++;
 
         GET_OBR_()
@@ -252,6 +259,7 @@ node_t * get_def(recursive_descend_t *rd)
             tree_dtor(op_node);
             return NULL;
         }
+        quit_visibility(rd);
     }
 
     return op_node;
@@ -267,6 +275,7 @@ node_t * get_for(recursive_descend_t *rd)
 
     if (is_op(rd->tokens, rd->idx, FOR))
     {
+        enter_visibility(rd, IF_TYPE);
         rd->idx++;
 
         GET_OBR_()
@@ -323,6 +332,7 @@ node_t * get_for(recursive_descend_t *rd)
             tree_dtor(op_node);
             return NULL;
         }
+        quit_visibility(rd);
     }
 
     return op_node;
@@ -336,6 +346,7 @@ node_t * get_while(recursive_descend_t *rd)
 
     if (is_op(rd->tokens, rd->idx, WHILE))
     {
+        enter_visibility(rd, IF_TYPE);
         rd->idx++;
 
         GET_OBR_()
@@ -369,6 +380,7 @@ node_t * get_while(recursive_descend_t *rd)
             tree_dtor(op_node);
             return NULL;
         }
+        quit_visibility(rd);
     }
 
     return op_node;
@@ -382,6 +394,7 @@ node_t * get_if(recursive_descend_t *rd)
 
     if (is_op(rd->tokens, rd->idx, IF))
     {
+        enter_visibility(rd, IF_TYPE);
         rd->idx++;
 
         GET_OBR_()
@@ -414,6 +427,7 @@ node_t * get_if(recursive_descend_t *rd)
             tree_dtor(op_node);
             return NULL;
         }
+        quit_visibility(rd);
     }
 
     return op_node;
@@ -845,7 +859,19 @@ int find_or_add_name(name_table_t *table, const char *name, get_var_mode mode)
     return id;
 }
 
+error_codes enter_visibility(recursive_descend_t *rd, table_type type)
+{
+    rd->cur_table++;
+    rd->names[rd->cur_table]->type = type;
+    STACK_PUSH(&rd->visibilities, rd->cur_table);
+}
 
+error_codes quit_visibility(recursive_descend_t *rd)
+{
+    rd->cur_table++;
+    int rtrn = 0;
+    STACK_POP(&rd->visibilities, &rtrn);
+}
 
 #undef GET_OBR_
 #undef GET_CBR_

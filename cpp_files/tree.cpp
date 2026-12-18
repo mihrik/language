@@ -103,7 +103,7 @@ int tree_dtor(node_t *root)
     root->parent = NULL;
     free(root);
 
-    return 1; // TODO error_codes
+    return 1;
 }
 
 int node_dtor(node_t **node)

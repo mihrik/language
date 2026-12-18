@@ -5,7 +5,7 @@
 #include "stack.h"
 #include "name_table.h"
 
-const int MAX_NAMES_QUANTITY = 30;
+const int MAX_NAME_TABLES_QUANTITY = 100;
 
 typedef enum arithmetic_op
 {
@@ -105,7 +105,9 @@ typedef struct recursive_descend_t
     token_t *tokens;
     const char *code;
     int idx;
-    name_table_t *names;
+    int cur_table;
+    name_table_t *names[MAX_NAME_TABLES_QUANTITY];
+    stack_t visibilities;
     bool has_error;
 } recursive_descend_t;
 

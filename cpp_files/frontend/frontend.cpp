@@ -16,9 +16,6 @@ int main(int argc, const char * const argv[])
     }
 
     recursive_descend_t rd = {};
-    char *names[MAX_NAMES_QUANTITY] = {};
-    name_table_t name_table = {.names = names, .size = 0, .capacity = MAX_NAMES_QUANTITY};
-    rd.names = &name_table;
 
     char *code = read_code(argv[1]);
     if (code == NULL)
