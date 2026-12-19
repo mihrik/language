@@ -6,11 +6,11 @@ void translate(FILE *fp, node_t *node, int *frame_size, int *id_equivalent)
 
     if (node == NULL)
         return;
-    printf("%d\n", *frame_size);
+
     switch (node->type)
     {
         case NUM: fprintf(fp, "PUSH %g\n", node->value.number); return;
-        case VAR: fprintf(fp, "PUSH [BX + %d]\n", (int)node->value.var % *frame_size); return;
+        case VAR: fprintf(fp, "PUSH [BX + %d]\n", id_equivalent[node->value.var]); return;
         case OP : translate_operation(fp, node, &cycle_cnt, frame_size, id_equivalent);
         default: return;
     }
@@ -91,15 +91,18 @@ void translate_def(FILE *fp, node_t *node, int *frame_size)
 
     fprintf(fp, "\n:func%d\n", func_num);
 
+    int id_equivalent[MAX_NAMES_QUANTITY] = {};
+    for (size_t i = 0; i < MAX_NAMES_QUANTITY; i++)
+        id_equivalent[i] = -1;
+
     fprintf(fp, ";----------------------------------------\n");
     fprintf(fp, "; раскладываем аргументы функции №%d\n", func_num);
     fprintf(fp, ";----------------------------------------\n");
     for (size_t i = (size_t)args_quantity; i >= 1; i--)
     {
-        fprintf(fp, "POP [BX + %zu]\n", i);
+        fprintf(fp, "POP [BX + %zu]\n", i - 1);
     }
 
-    int id_equivalent[MAX_NAMES_QUANTITY] = {};
     int next = 0;
     node_t *help_node = params;
 
@@ -107,6 +110,7 @@ void translate_def(FILE *fp, node_t *node, int *frame_size)
     {
         int id = help_node->left_child->value.var;
         id_equivalent[id] = next++;
+        help_node = help_node->right_child;
     }
 
     *frame_size = args_quantity;
@@ -132,13 +136,12 @@ void translate_assignment(FILE *fp, node_t *node, int *frame_size, int *id_equiv
         return;
 
     int id = var->value.var;
-    if (id_equivalent[id] == 0)
+    if (id_equivalent[id] == -1)
         id_equivalent[id] = (*frame_size)++;
 
     translate(fp, node->right_child, frame_size, id_equivalent);
-    (*frame_size)++;
 
-    fprintf(fp, "POP [BX + %d]\n", (int)var->value.var);
+    fprintf(fp, "POP [BX + %d]\n", id_equivalent[id]);
 }
 
 void translate_operation(FILE *fp, node_t *node, int *cycle_cnt, int *frame_size, int *id_equivalent)
