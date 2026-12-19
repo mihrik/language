@@ -95,6 +95,18 @@ node_t * get_statement(recursive_descend_t *rd)
         return node;
     }
 
+    if (is_op(rd->tokens, rd->idx, RET))
+    {
+        GET_RET_()
+        node_t *expr = get_add_sub(rd);
+        if (expr == NULL)
+        {
+            return NULL;
+        }
+        GET_END_()
+        return _OP(_RET(expr), NULL);
+    }
+
     node = get_while(rd);
     if (node != NULL)
         return node;
@@ -230,27 +242,14 @@ node_t * get_def(recursive_descend_t *rd)
         GET_FIGOBR_(tree_dtor(inner_part);)
 
         definition = get_statement(rd);
-
-        GET_RET_(tree_dtor(inner_part); tree_dtor(definition);)
-
-        node_t *ret = _RET(get_add_sub(rd));
-
-        GET_END_(tree_dtor(ret); tree_dtor(inner_part); tree_dtor(definition);)
-        GET_FIGCBR_(tree_dtor(ret); tree_dtor(inner_part); tree_dtor(definition);)
-
-        if (definition == NULL)
+        if (rd->has_error)
         {
-            definition = ret;
-        }
-        else
-        {
-            node_t *tail = definition;
-            while (tail->right_child != NULL)
-                tail = tail->right_child;
-
-            tail->right_child = ret;
+            tree_dtor(inner_part);
+            tree_dtor(definition);
+            return syntax_error(rd);
         }
 
+        GET_FIGCBR_(tree_dtor(inner_part); tree_dtor(definition);)
 
         op_node = _OP(NULL, NULL);
 
