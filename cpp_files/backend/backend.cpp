@@ -1,59 +1,68 @@
 #include "../../h_files/backend.h"
 
-void translate(FILE *fp, node_t *node, int *frame_size)
+void translate(FILE *fp, node_t *node, int *frame_size, int *id_equivalent)
 {
     static int cycle_cnt = 0;
 
     if (node == NULL)
         return;
-
+    printf("%d\n", *frame_size);
     switch (node->type)
     {
         case NUM: fprintf(fp, "PUSH %g\n", node->value.number); return;
-        case VAR: fprintf(fp, "PUSH [BX + %d]\n", (int)node->value.var); return;
-        case OP : translate_operation(fp, node, &cycle_cnt, frame_size);
+        case VAR: fprintf(fp, "PUSH [BX + %d]\n", (int)node->value.var % *frame_size); return;
+        case OP : translate_operation(fp, node, &cycle_cnt, frame_size, id_equivalent);
         default: return;
     }
 }
 
-void translate_if(FILE *fp, node_t *node, int *cycle_cnt, int *frame_size)
+void translate_if(FILE *fp, node_t *node, int *cycle_cnt, int *frame_size, int *id_equivalent)
 {
     int end_mark = (*cycle_cnt)++;
 
+    fprintf(fp, ";----------------------------------------\n");
     fprintf(fp, "\n; ниже (v) начинается IF №%d\n", end_mark);
-    translate(fp, node->left_child, frame_size);
+    fprintf(fp, ";----------------------------------------\n");
+    translate(fp, node->left_child, frame_size, id_equivalent);
     fprintf(fp, "PUSH 0\n");
     fprintf(fp, "JE cycle%d\n", end_mark);
+    fprintf(fp, ";----------------------------------------\n");
     fprintf(fp, "; ниже (v) начинается условие №%d\n", end_mark);
     fprintf(fp, ";--------------------------------------\n");
-    translate(fp, node->right_child, frame_size);
+    translate(fp, node->right_child, frame_size, id_equivalent);
     fprintf(fp, ";--------------------------------------\n");
     fprintf(fp, "; выше (/\\) заканчивается условие №%d\n", end_mark);
+    fprintf(fp, ";----------------------------------------\n");
     fprintf(fp, ":cycle%d\n", end_mark);
 }
 // TODO dsl, comments
-void translate_while(FILE *fp, node_t *node, int *cycle_cnt, int *frame_size)
+void translate_while(FILE *fp, node_t *node, int *cycle_cnt, int *frame_size, int *id_equivalent)
 {
     int first_mark = (*cycle_cnt)++;
     int second_mark = (*cycle_cnt)++;
+    fprintf(fp, ";----------------------------------------\n");
     fprintf(fp, "\n; ниже (v) начинается новая итерация WHILE №%d\n", first_mark);
+    fprintf(fp, ";----------------------------------------\n");
     fprintf(fp, ":cycle%d\n", first_mark);
+    fprintf(fp, ";----------------------------------------\n");
     fprintf(fp, "; ниже (v) условие вхождения в WHILE №%d\n", first_mark);
     fprintf(fp, ";----------------------------------------\n");
-    translate(fp, node->left_child, frame_size);
+    translate(fp, node->left_child, frame_size, id_equivalent);
     fprintf(fp, ";----------------------------------------\n");
     fprintf(fp, "; выше (/\\) конец условия вхождения в WHILE №%d\n", first_mark);
+    fprintf(fp, ";----------------------------------------\n");
     fprintf(fp, "PUSH 0\n");
     fprintf(fp, "JE cycle%d\n", second_mark);
+    fprintf(fp, ";----------------------------------------\n");
     fprintf(fp, "; ниже (v) начинается тело WHILE №%d\n", first_mark);
     fprintf(fp, ";----------------------------------------\n");
-    translate(fp, node->right_child, frame_size);
+    translate(fp, node->right_child, frame_size, id_equivalent);
     fprintf(fp, ";----------------------------------------\n");
     fprintf(fp, "JMP cycle%d\n", first_mark);
     fprintf(fp, ":cycle%d\n", second_mark);
 }
 
-void translate_call(FILE *fp, node_t *node, int *frame_size)
+void translate_call(FILE *fp, node_t *node, int *frame_size, int *id_equivalent)
 {
     int func_num = node->left_child->value.var;
 
@@ -61,7 +70,7 @@ void translate_call(FILE *fp, node_t *node, int *frame_size)
     fprintf(fp, "PUSH BX\n");
     fprintf(fp, "; выгрузка параметров(v)\n");
     fprintf(fp, ";----------------------------------------\n");
-    translate(fp, node->right_child, frame_size);
+    translate(fp, node->right_child, frame_size, id_equivalent);
     fprintf(fp, ";----------------------------------------\n");
     renew_stack_frame(fp, frame_size);
     fprintf(fp, "CALL func%d\n", func_num);
@@ -82,40 +91,57 @@ void translate_def(FILE *fp, node_t *node, int *frame_size)
 
     fprintf(fp, "\n:func%d\n", func_num);
 
+    fprintf(fp, ";----------------------------------------\n");
     fprintf(fp, "; раскладываем аргументы функции №%d\n", func_num);
     fprintf(fp, ";----------------------------------------\n");
-    for (size_t i = args_quantity; i >= 1; i--)
+    for (size_t i = (size_t)args_quantity; i >= 1; i--)
     {
         fprintf(fp, "POP [BX + %zu]\n", i);
     }
-    fprintf(fp, ";----------------------------------------\n");
+
+    int id_equivalent[MAX_NAMES_QUANTITY] = {};
+    int next = 0;
+    node_t *help_node = params;
+
+    while (help_node != NULL)
+    {
+        int id = help_node->left_child->value.var;
+        id_equivalent[id] = next++;
+    }
 
     *frame_size = args_quantity;
-    fprintf(fp, "; тело функции №%d\n", func_num);
     fprintf(fp, ";----------------------------------------\n");
-    translate(fp, node->right_child, frame_size);
+    fprintf(fp, "; >>>>>> начало тела функции №%d\n", func_num);
+    fprintf(fp, ";----------------------------------------\n");
+    translate(fp, node->right_child, frame_size, id_equivalent);
+    fprintf(fp, ";----------------------------------------\n");
+    fprintf(fp, "; >>>>>> конец тела функции №%d\n", func_num);
     fprintf(fp, ";----------------------------------------\n");
 }
 
-void translate_ret(FILE *fp, node_t *node, int *frame_size)
+void translate_ret(FILE *fp, node_t *node, int *frame_size, int *id_equivalent)
 {
-    translate(fp, node->left_child, frame_size);
+    translate(fp, node->left_child, frame_size, id_equivalent);
     fprintf(fp, "RET\n");
 }
 
-void translate_assignment(FILE *fp, node_t *node, int *frame_size)
+void translate_assignment(FILE *fp, node_t *node, int *frame_size, int *id_equivalent)
 {
     node_t *var = node->left_child;
     if (var == NULL || var->type != VAR || node->right_child == NULL)
         return;
 
-    translate(fp, node->right_child, frame_size);
+    int id = var->value.var;
+    if (id_equivalent[id] == 0)
+        id_equivalent[id] = (*frame_size)++;
+
+    translate(fp, node->right_child, frame_size, id_equivalent);
     (*frame_size)++;
 
     fprintf(fp, "POP [BX + %d]\n", (int)var->value.var);
 }
 
-void translate_operation(FILE *fp, node_t *node, int *cycle_cnt, int *frame_size)
+void translate_operation(FILE *fp, node_t *node, int *cycle_cnt, int *frame_size, int *id_equivalent)
 {
     const char *command = NULL;
 
@@ -126,34 +152,38 @@ void translate_operation(FILE *fp, node_t *node, int *cycle_cnt, int *frame_size
         case MUL  : command = "MUL"; break;
         case DIV  : command = "DIV"; break;
         case PARAM:
-        case OPRTN: translate(fp, node->left_child, frame_size); translate(fp, node->right_child, frame_size); return;
-        case ASSGN: translate_assignment(fp, node, frame_size); return;
-        case IF   : translate_if(fp, node, cycle_cnt, frame_size); return;
-        case WHILE: translate_while(fp, node, cycle_cnt, frame_size); return ;
-        case CALL : translate_call(fp, node, frame_size); return;
+        case OPRTN:
+        {           translate(fp, node->left_child, frame_size, id_equivalent);
+                    translate(fp, node->right_child, frame_size, id_equivalent);
+                    return;
+        }
+        case ASSGN: translate_assignment(fp, node, frame_size, id_equivalent); return;
+        case IF   : translate_if(fp, node, cycle_cnt, frame_size, id_equivalent); return;
+        case WHILE: translate_while(fp, node, cycle_cnt, frame_size, id_equivalent); return ;
+        case CALL : translate_call(fp, node, frame_size, id_equivalent); return;
         case DEF  : translate_def(fp, node, frame_size); return;
-        case RET  : translate_ret(fp, node, frame_size); return;
+        case RET  : translate_ret(fp, node, frame_size, id_equivalent); return;
         default: return;
     }
 
     if (node->left_child == NULL || node->right_child == NULL)
         return;
 
-    translate(fp, node->left_child, frame_size);
-    translate(fp, node->right_child, frame_size);
+    translate(fp, node->left_child, frame_size, id_equivalent);
+    translate(fp, node->right_child, frame_size, id_equivalent);
 
     fprintf (fp, "%s\n", command);
 }
 
 void renew_stack_frame(FILE *fp, int *frame_size)
 {
-    fprintf(fp, "; обновление стекового фрейма для нового вызова");
-    fprintf(fp, ";----------------------------------------");
+    fprintf(fp, "; обновление стекового фрейма для нового вызова\n");
+    fprintf(fp, ";----------------------------------------\n");
     fprintf(fp, "PUSH BX\n");
     fprintf(fp, "PUSH %d\n", *frame_size);
     fprintf(fp, "ADD\n");
     fprintf(fp, "POP BX\n");
-    fprintf(fp, ";----------------------------------------");
+    fprintf(fp, ";----------------------------------------\n");
 }
 
 int eval_args(node_t *params)

@@ -1,1 +1,1 @@
-op(def(op(main)(param(a)(param(b)(param(c)(NULL)))))(op(=(x)(5))(op(=(i)(x))(op(while(-(i)(1))(op(=(i)(-(i)(1)))(op(=(x)(*(x)(i)))(NULL))))(return(x)(NULL))))))(NULL)
+op(def(op(main)(NULL))(op(=(x)(5))(op(=(i)(4))(op(=(y)(4))(op(=(y)(x))(return(op(call(sub)(param(5)(param(4)(NULL))))(NULL))(NULL)))))))(op(def(op(sub)(param(a)(param(b)(NULL))))(return(-(a)(b))(NULL)))(NULL))

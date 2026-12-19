@@ -1,12 +1,14 @@
-def (main) (<<<init>>> a; init b; init c)
+def (main) ()
 {
     init x = 5;
-    init i = x; <факториальный цикл>
-    while (i - 1)
-    {
-        i = i - 1;
-        x = x * i;
-    }
+    init i = 4;
+    <<<inti>>> y = 4;
+    y = x;
 
-    return x;
+    return call (sub)(5; 4);
+}
+
+def (sub) (a; b)
+{
+    return a - b;
 }
