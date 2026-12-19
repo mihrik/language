@@ -49,7 +49,9 @@ static operation operations[] =
     {.name = "def"   , .op = DEF   , .latex_f = NULL             , .met_in_equation = false},
     {.name = "call"  , .op = CALL  , .latex_f = NULL             , .met_in_equation = false},
     {.name = "return", .op = RET   , .latex_f = NULL             , .met_in_equation = false},
-    {.name = "param" , .op = PARAM , .latex_f = NULL             , .met_in_equation = false}
+    {.name = "param" , .op = PARAM , .latex_f = NULL             , .met_in_equation = false},
+    {.name = "init"  , .op = INIT  , .latex_f = NULL             , .met_in_equation = false},
+    {.name = "sqrt"  , .op = SQRT  , .latex_f = NULL             , .met_in_equation = false}
 };
 
 static node_t * substitutions[ENG_ALPHABET_POWER] = {};

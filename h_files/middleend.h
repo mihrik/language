@@ -19,6 +19,8 @@ bool node_is_number_me(node_t *node, double num);
 error_codes variable_analysis_me(const char *name, node_t *node, name_table_t *names);
 error_codes read_child_me(FILE *fp, node_t **child, node_t *parent, name_table_t *names);
 int find_or_add_name_me(name_table_t *table, const char *name, get_var_mode mode);
+arithmetic_op get_complex_op_me(const char user_input[]);
+
 
 
 #endif

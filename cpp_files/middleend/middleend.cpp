@@ -86,6 +86,61 @@ arithmetic_op get_op_me(int op)
     return UKS;
 }
 
+arithmetic_op get_complex_op_me(const char user_input[])
+{
+    arithmetic_op op = UKS;
+
+    if (strcmp(user_input, "log") == 0)
+        op = LOG;
+    if (strcmp(user_input, "cos") == 0)
+        op = COS;
+    if (strcmp(user_input, "sin") == 0)
+        op = SIN;
+    if (strcmp(user_input, "tan") == 0)
+        op = TAN;
+    if (strcmp(user_input, "cot") == 0)
+        op = COT;
+    if (strcmp(user_input, "arccos") == 0)
+        op = ARCCOS;
+    if (strcmp(user_input, "arcsin") == 0)
+        op = ARCSIN;
+    if (strcmp(user_input, "arctan") == 0)
+        op = ARCTAN;
+    if (strcmp(user_input, "arccot") == 0)
+        op = ARCCOT;
+    if (strcmp(user_input, "ch") == 0)
+        op = CH;
+    if (strcmp(user_input, "sh") == 0)
+        op = SH;
+    if (strcmp(user_input, "th") == 0)
+        op = TH;
+    if (strcmp(user_input, "cth") == 0)
+        op = CTH;
+    if (strcmp(user_input, "ln") == 0)
+        op = LN;
+    if (strcmp(user_input, "if") == 0)
+        op = IF;
+    if (strcmp(user_input, "while") == 0)
+        op = WHILE;
+    if (strcmp(user_input, "for") == 0)
+        op = FOR;
+    if (strcmp(user_input, "call") == 0)
+        op = CALL;
+    if (strcmp(user_input, "def") == 0)
+        op = DEF;
+    if (strcmp(user_input, "return") == 0)
+        op = RET;
+    if (strcmp(user_input, "op") == 0)
+        op = OPRTN;
+    if (strcmp(user_input, "param") == 0)
+        op = PARAM;
+    if (strcmp(user_input, "init") == 0)
+        op = INIT;
+    if (strcmp(user_input, "sqrt") == 0)
+        op = SQRT;
+    return op;
+}
+
 error_codes number_analysis_me(char user_input[], node_t *node)
 {
     char *endptr = user_input;
@@ -118,7 +173,7 @@ error_codes number_analysis_me(char user_input[], node_t *node)
 
 error_codes operation_analysis_me(char user_input[], node_t *node)
 {
-    arithmetic_op complex_op = get_complex_op(user_input);
+    arithmetic_op complex_op = get_complex_op_me(user_input);
     if (is_arsign_me(user_input[0]) || complex_op != UKS)
     {
         if (user_input[1] == '\0')
@@ -189,7 +244,7 @@ bool is_unary_me(node_t *node)
         return node->value.op == COS || node->value.op == SIN || node->value.op == TAN || node->value.op == COT ||
             node->value.op == ARCCOS || node->value.op == ARCSIN || node->value.op == ARCTAN || node->value.op == ARCCOT
             || node->value.op == SH || node->value.op == CH || node->value.op == TH || node->value.op == CTH ||
-            node->value.op == LN;
+            node->value.op == LN || node->value.op == SQRT;
 
     return false;
 }

@@ -40,7 +40,7 @@ arithmetic_op get_complex_op(const char user_input[])
         op = WHILE;
     if (strcmp(user_input, "bespredelny_monstr") == 0)
         op = FOR;
-    if (strcmp(user_input, "haliavy_ne_bydet") == 0)
+    if (strcmp(user_input, "haliavy_ne_budet") == 0)
         op = CALL;
     if (strcmp(user_input, "sha_koknet") == 0)
         op = DEF;
@@ -52,10 +52,14 @@ arithmetic_op get_complex_op(const char user_input[])
         op = PARAM;
     if (strcmp(user_input, "otchislit") == 0)
         op = INIT;
-    if (strcmp(user_input, "v_auditoriyu") == 0)
+    if (strcmp(user_input, "MIPT") == 0)
+        op = END;
+    if (strcmp(user_input, "v_kopeiky") == 0)
         op = FIGOBR;
-    if (strcmp(user_input, "iz_auditorii") == 0)
+    if (strcmp(user_input, "iz_kopeiki") == 0)
         op = FIGCBR;
+    if (strcmp(user_input, "sqrt") == 0)
+        op = SQRT;
     return op;
 }
 
@@ -134,7 +138,7 @@ bool is_unary(node_t *node)
     if (is_op(node))
         return node->value.op == COS || node->value.op == SIN || node->value.op == TAN || node->value.op == COT ||
             node->value.op == ARCCOS || node->value.op == ARCSIN || node->value.op == ARCTAN || node->value.op == ARCCOT
-            || node->value.op == SH || node->value.op == CH || node->value.op == TH || node->value.op == CTH;
+            || node->value.op == SH || node->value.op == CH || node->value.op == TH || node->value.op == CTH || node->value.op == SQRT;
 
     return false;
 }

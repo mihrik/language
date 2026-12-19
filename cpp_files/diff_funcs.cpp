@@ -29,6 +29,7 @@ double calculations (node_t *root, double x_meaning)
         case TH    : return tanh(eval_equation(root->left_child, x_meaning));
         case CTH   : return 1 / tanh(eval_equation(root->left_child, x_meaning));
         case LN    : return log(eval_equation(root->left_child, x_meaning));
+        case SQRT  : return pow(eval_equation(root->left_child, x_meaning), 0.5);
         case ASSGN :
         case OBR   :
         case CBR   :
@@ -184,6 +185,7 @@ node_t * differentiate_op(const node_t *node, int var)
         case TH    : return diff_th(node, var);
         case CTH   : return diff_cth(node, var);
         case LN    :
+        case SQRT  :
         case OBR   :
         case CBR   :
         case FIGCBR:
@@ -458,6 +460,7 @@ void simplify_operation(node_t **node, int *changes, bool *error)
         case TAN   :
         case ARCCOS:
         case ARCSIN:
+        case SQRT  :
         case RET   :
         case ARCTAN:
         case ARCCOT:
@@ -579,6 +582,7 @@ void similar_ops(node_t **node, int *changes, bool *error)
         case TAN   :
         case COT   :
         case ARCCOS:
+        case SQRT  :
         case ARCSIN:
         case ARCTAN:
         case ARCCOT:

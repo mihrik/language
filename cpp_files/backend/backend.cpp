@@ -3,11 +3,14 @@
 #define PUSH(...)      fprintf(fp, "PUSH " __VA_ARGS__)
 #define POP(...)       fprintf(fp, "POP " __VA_ARGS__)
 #define ADD()          fprintf(fp, "ADD\n")
+#define RET()          fprintf(fp, "RET\n")
+#define SQRT()         fprintf(fp, "SQRT\n")
 #define COMMENT(...)   fprintf(fp, __VA_ARGS__)
 #define MARK(...)      fprintf(fp, __VA_ARGS__)
 #define JMP(...)       fprintf(fp, "JMP " __VA_ARGS__)
 #define JE(...)        fprintf(fp, "JE " __VA_ARGS__)
 #define CALL(...)      fprintf(fp, "CALL " __VA_ARGS__)
+#define OUT(...)       fprintf(fp, "OUT\n")
 
 void translate(FILE *fp, node_t *node, int *frame_size, int *id_equivalent)
 {
@@ -135,7 +138,7 @@ void translate_def(FILE *fp, node_t *node, int *frame_size)
 void translate_ret(FILE *fp, node_t *node, int *frame_size, int *id_equivalent)
 {
     translate(fp, node->left_child, frame_size, id_equivalent);
-    fprintf(fp, "RET\n");
+    RET();
 }
 
 void translate_assignment(FILE *fp, node_t *node, int *frame_size, int *id_equivalent)
@@ -163,6 +166,7 @@ void translate_operation(FILE *fp, node_t *node, int *cycle_cnt, int *frame_size
         case SUB  : command = "SUB"; break;
         case MUL  : command = "MUL"; break;
         case DIV  : command = "DIV"; break;
+        case SQRT : translate(fp, node->left_child, frame_size, id_equivalent); SQRT(); return;
         case PARAM:
         case OPRTN:
         {           translate(fp, node->left_child, frame_size, id_equivalent);

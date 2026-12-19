@@ -532,6 +532,7 @@ node_t * get_special_operation(recursive_descend_t *rd)
         case TH    : EXEC_OP_(TH);
         case CTH   : EXEC_OP_(CTH);
         case LN    : EXEC_OP_(LN);
+        case SQRT  : EXEC_OP_(SQRT);
         case CALL  : return get_call(rd);
         default    : return syntax_error(rd);
     }

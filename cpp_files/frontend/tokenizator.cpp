@@ -52,15 +52,13 @@ bool allowed_symbol_after_digit(const char *code, int idx)
     bool arsign = (symbol == '+' || symbol == '-' || symbol == '/'
         || symbol == '*' || symbol == '^');
 
-    bool fraction = (symbol == ')');
+    bool fraction = (symbol == ')' || symbol == '}');
 
     bool space = (isspace(symbol));
 
-    bool finish_symbol = (symbol == ';');
-
     bool comment = (symbol == '<');
 
-    return finish_symbol || space || fraction || arsign || comment;
+    return space || fraction || arsign || comment;
 }
 
 int tokens_get_num(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
@@ -75,6 +73,23 @@ int tokens_get_num(const char code[], size_t *idx, token_t *tokens, int *tokens_
     (*tokens_idx)++;
     if (!allowed_symbol_after_digit(code, (int)*idx))
         return 0;
+
+    return 1;
+}
+
+int get_figure_bracket(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
+{
+    if (code[*idx] == '}')
+    {
+        tokens[*tokens_idx].node = _FIGCBR;
+    }
+    else
+        tokens[*tokens_idx].node = _FIGOBR;
+
+    tokens[*tokens_idx].start_idx = *idx;
+    (*idx)++;
+    tokens[*tokens_idx].end_idx = *idx;
+    (*tokens_idx)++;
 
     return 1;
 }
@@ -108,17 +123,6 @@ int get_arsign(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
         case '^': tokens[*tokens_idx].node = _EXP(NULL, NULL); break;
         case '=': tokens[*tokens_idx].node = _EQ(NULL, NULL) ; break;
     }
-    (*idx)++;
-    tokens[*tokens_idx].end_idx = *idx;
-    (*tokens_idx)++;
-
-    return 1;
-}
-
-int get_end(size_t *idx, token_t *tokens, int *tokens_idx)
-{
-    tokens[*tokens_idx].node = _END;
-    tokens[*tokens_idx].start_idx = *idx;
     (*idx)++;
     tokens[*tokens_idx].end_idx = *idx;
     (*tokens_idx)++;
@@ -164,6 +168,11 @@ int get_string(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
 bool is_common_bracket(int elem)
 {
     return elem == ')' || elem == '(';
+}
+
+bool is_figure_bracket(int elem)
+{
+    return elem == '}' || elem == '{';
 }
 
 bool is_digit(int elem)
@@ -251,5 +260,7 @@ void free_tokens(token_t *tokens, size_t size)
 
     free(tokens);
 }
+
+token_
 
 #undef SKIP_
