@@ -1,14 +1,19 @@
 def (main) ()
 {
-    init x = 5;
-    init i = 4;
-    init y = 4;
-    y = x;
+    init x = 1;
 
-    return call (sub)(5; 4);
+    return call (fibonacci)(x);
 }
 
-def (sub) (a; b)
+def (fibonacci)(x)
 {
-    return a - b;
+    if (x)
+    {
+        return 0;
+    }
+    if (x - 1)
+    {
+       return 1;
+    }
+    return call (fibonacci)(x-1) + call (fibonacci)(x-2);
 }
