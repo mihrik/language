@@ -20,10 +20,15 @@ void translate_if(FILE *fp, node_t *node, int *cycle_cnt, int *frame_size)
 {
     int end_mark = (*cycle_cnt)++;
 
+    fprintf(fp, "\n; ниже (v) начинается IF №%d\n", end_mark);
     translate(fp, node->left_child, frame_size);
     fprintf(fp, "PUSH 0\n");
     fprintf(fp, "JE cycle%d\n", end_mark);
+    fprintf(fp, "; ниже (v) начинается условие №%d\n", end_mark);
+    fprintf(fp, ";--------------------------------------\n");
     translate(fp, node->right_child, frame_size);
+    fprintf(fp, ";--------------------------------------\n");
+    fprintf(fp, "; выше (/\\) заканчивается условие №%d\n", end_mark);
     fprintf(fp, ":cycle%d\n", end_mark);
 }
 // TODO dsl, comments
@@ -31,11 +36,19 @@ void translate_while(FILE *fp, node_t *node, int *cycle_cnt, int *frame_size)
 {
     int first_mark = (*cycle_cnt)++;
     int second_mark = (*cycle_cnt)++;
+    fprintf(fp, "\n; ниже (v) начинается новая итерация WHILE №%d\n", first_mark);
     fprintf(fp, ":cycle%d\n", first_mark);
+    fprintf(fp, "; ниже (v) условие вхождения в WHILE №%d\n", first_mark);
+    fprintf(fp, ";----------------------------------------\n");
     translate(fp, node->left_child, frame_size);
+    fprintf(fp, ";----------------------------------------\n");
+    fprintf(fp, "; выше (/\\) конец условия вхождения в WHILE №%d\n", first_mark);
     fprintf(fp, "PUSH 0\n");
     fprintf(fp, "JE cycle%d\n", second_mark);
+    fprintf(fp, "; ниже (v) начинается тело WHILE №%d\n", first_mark);
+    fprintf(fp, ";----------------------------------------\n");
     translate(fp, node->right_child, frame_size);
+    fprintf(fp, ";----------------------------------------\n");
     fprintf(fp, "JMP cycle%d\n", first_mark);
     fprintf(fp, ":cycle%d\n", second_mark);
 }
@@ -44,13 +57,20 @@ void translate_call(FILE *fp, node_t *node, int *frame_size)
 {
     int func_num = node->left_child->value.var;
 
+    fprintf(fp, "\n; запоминаем начало предыдущего стекового фрейма (v)\n");
     fprintf(fp, "PUSH BX\n");
+    fprintf(fp, "; выгрузка параметров(v)\n");
+    fprintf(fp, ";----------------------------------------\n");
     translate(fp, node->right_child, frame_size);
+    fprintf(fp, ";----------------------------------------\n");
     renew_stack_frame(fp, frame_size);
     fprintf(fp, "CALL func%d\n", func_num);
+    fprintf(fp, "; возвращение старого начала стекового фрейма (v)\n");
+    fprintf(fp, ";----------------------------------------\n");
     fprintf(fp, "POP AX\n");
     fprintf(fp, "POP BX\n");
     fprintf(fp, "PUSH AX\n");
+    fprintf(fp, ";----------------------------------------\n");
 }
 
 void translate_def(FILE *fp, node_t *node, int *frame_size)
@@ -60,15 +80,21 @@ void translate_def(FILE *fp, node_t *node, int *frame_size)
     node_t *params  = op_node->right_child;
     int args_quantity = eval_args(params);
 
-    fprintf(fp, ":func%d\n", func_num);
+    fprintf(fp, "\n:func%d\n", func_num);
 
+    fprintf(fp, "; раскладываем аргументы функции №%d\n", func_num);
+    fprintf(fp, ";----------------------------------------\n");
     for (size_t i = args_quantity; i >= 1; i--)
     {
         fprintf(fp, "POP [BX + %zu]\n", i);
     }
+    fprintf(fp, ";----------------------------------------\n");
 
     *frame_size = args_quantity;
+    fprintf(fp, "; тело функции №%d\n", func_num);
+    fprintf(fp, ";----------------------------------------\n");
     translate(fp, node->right_child, frame_size);
+    fprintf(fp, ";----------------------------------------\n");
 }
 
 void translate_ret(FILE *fp, node_t *node, int *frame_size)
@@ -121,10 +147,13 @@ void translate_operation(FILE *fp, node_t *node, int *cycle_cnt, int *frame_size
 
 void renew_stack_frame(FILE *fp, int *frame_size)
 {
+    fprintf(fp, "; обновление стекового фрейма для нового вызова");
+    fprintf(fp, ";----------------------------------------");
     fprintf(fp, "PUSH BX\n");
-    fprintf(fp, "PUSH %d\n", frame_size);
+    fprintf(fp, "PUSH %d\n", *frame_size);
     fprintf(fp, "ADD\n");
     fprintf(fp, "POP BX\n");
+    fprintf(fp, ";----------------------------------------");
 }
 
 int eval_args(node_t *params)
