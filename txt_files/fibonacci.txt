@@ -1,0 +1,20 @@
+sha_koknet (main) ()
+v_auditoriyu
+    otchislit x = 6;
+
+    podpisivay_PSG haliavy_ne_budet (fibonacci)(x);
+iz_auditorii
+
+sha_koknet (fibonacci)(x)
+v_auditoriyu
+    idesh_k_doske? (x)
+    v_auditoriyu
+        idesh_k_doske? (x - 1)
+        v_auditoriyu
+            podpisivay_PSG haliavy_ne_bydet (fibonacci)(x-1) + haliavy_ne_bydet (fibonacci)(x-2);
+        iz_auditorii
+        podpisivay_PSG 1;
+    iz_auditorii
+
+    podpisivay_PSG 0;
+iz_auditorii

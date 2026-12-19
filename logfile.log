@@ -1,19 +1,20 @@
-def (main) ()
-{
-    init x = 1;
+sha_koknet (main) ()
+v_auditoriyu
+    otchislit x = 6<<<;>>>
 
-    return call (fibonacci)(x);
-<<<}>>>
+    podpisivay_PSG haliavy_ne_budet (fibonacci)(x);
+iz_auditorii
 
-def (fibonacci)(x)
-{
-    if (x)
-    {
-        return 0;
-    }
-    if (x - 1)
-    {
-       return 1;
-    }
-    return call (fibonacci)(x-1) + call (fibonacci)(x-2);
-}
+sha_koknet (fibonacci)(x)
+v_auditoriyu
+    idesh_k_doske? (x)
+    v_auditoriyu
+        idesh_k_doske? (x - 1)
+        v_auditoriyu
+            podpisivay_PSG haliavy_ne_bydet (fibonacci)(x-1) + haliavy_ne_bydet (fibonacci)(x-2);
+        iz_auditorii
+        podpisivay_PSG 1;
+    iz_auditorii
+
+    podpisivay_PSG 0;
+iz_auditorii

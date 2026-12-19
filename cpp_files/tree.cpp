@@ -34,24 +34,28 @@ arithmetic_op get_complex_op(const char user_input[])
         op = CTH;
     if (strcmp(user_input, "ln") == 0)
         op = LN;
-    if (strcmp(user_input, "if") == 0)
+    if (strcmp(user_input, "idesh_k_doske?") == 0)
         op = IF;
-    if (strcmp(user_input, "while") == 0)
+    if (strcmp(user_input, "poka_stepyxa") == 0)
         op = WHILE;
-    if (strcmp(user_input, "for") == 0)
+    if (strcmp(user_input, "bespredelny_monstr") == 0)
         op = FOR;
-    if (strcmp(user_input, "call") == 0)
+    if (strcmp(user_input, "haliavy_ne_bydet") == 0)
         op = CALL;
-    if (strcmp(user_input, "def") == 0)
+    if (strcmp(user_input, "sha_koknet") == 0)
         op = DEF;
-    if (strcmp(user_input, "return") == 0)
+    if (strcmp(user_input, "podpisivay_PSG") == 0)
         op = RET;
     if (strcmp(user_input, "op") == 0)
         op = OPRTN;
     if (strcmp(user_input, "param") == 0)
         op = PARAM;
-    if (strcmp(user_input, "init") == 0)
+    if (strcmp(user_input, "otchislit") == 0)
         op = INIT;
+    if (strcmp(user_input, "v_auditoriyu") == 0)
+        op = FIGOBR;
+    if (strcmp(user_input, "iz_auditorii") == 0)
+        op = FIGCBR;
     return op;
 }
 

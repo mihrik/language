@@ -52,7 +52,7 @@ bool allowed_symbol_after_digit(const char *code, int idx)
     bool arsign = (symbol == '+' || symbol == '-' || symbol == '/'
         || symbol == '*' || symbol == '^');
 
-    bool fraction = (symbol == ')' || symbol == '}');
+    bool fraction = (symbol == ')');
 
     bool space = (isspace(symbol));
 
@@ -75,23 +75,6 @@ int tokens_get_num(const char code[], size_t *idx, token_t *tokens, int *tokens_
     (*tokens_idx)++;
     if (!allowed_symbol_after_digit(code, (int)*idx))
         return 0;
-
-    return 1;
-}
-
-int get_figure_bracket(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
-{
-    if (code[*idx] == '}')
-    {
-        tokens[*tokens_idx].node = _FIGCBR;
-    }
-    else
-        tokens[*tokens_idx].node = _FIGOBR;
-
-    tokens[*tokens_idx].start_idx = *idx;
-    (*idx)++;
-    tokens[*tokens_idx].end_idx = *idx;
-    (*tokens_idx)++;
 
     return 1;
 }
@@ -147,7 +130,7 @@ int get_string(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
 {
     char *buffer = NULL;
     int ofs = -1;
-    sscanf(code + *idx, "%m[A-Za-z_]%n", &buffer, &ofs);
+    sscanf(code + *idx, "%m[A-Za-z_?]%n", &buffer, &ofs);
     if (ofs == -1)
     {
         return 0;
@@ -181,11 +164,6 @@ int get_string(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
 bool is_common_bracket(int elem)
 {
     return elem == ')' || elem == '(';
-}
-
-bool is_figure_bracket(int elem)
-{
-    return elem == '}' || elem == '{';
 }
 
 bool is_digit(int elem)
@@ -230,17 +208,9 @@ token_t * text_analysis(const char *code, bool *has_error, token_t *tokens, size
         {
             get_bracket(code, &idx, tokens, &tokens_idx);
         }
-        else if (is_figure_bracket(code[idx]))
-        {
-            get_figure_bracket(code, &idx, tokens, &tokens_idx);
-        }
         else if (is_arsign_me(code[idx]))
         {
             get_arsign(code, &idx, tokens, &tokens_idx);
-        }
-        else if (code[idx] == ';')
-        {
-            get_end(&idx, tokens, &tokens_idx);
         }
         else if (code[idx] == '<')
         {
