@@ -1,48 +1,20 @@
 sha_koknet (main) ()
 v_kopeiky
-    otchislit a = 1 MIPT
-    otchislit b = 0 MIPT
-    otchislit c = <<<->>>4 MIPT
+    otchislit x = 5 MIPT
 
-    idesh_k_doske? (a)
+    podpisivay_PSG haliavy_ne_budet (fibonacci)(x) MIPT
+<<<iz_kopeiki>>>
+
+sha_koknet (fibonacci)(x)
+v_kopeiky
+    idesh_k_doske? (x)
     v_kopeiky
-        idesh_k_doske? (b)
+        idesh_k_doske? (x - 1)
         v_kopeiky
-            otchislit d = haliavy_ne_budet (discriminant)(a MIPT b MIPT c) MIPT
-            otchislit froot = haliavy_ne_budet (first_root) (a MIPT b MIPT d) MIPT
-            otchislit sroot = haliavy_ne_budet (second_root) (a MIPT b MIPT d) MIPT
-
-            idesh_k_doske? (c)
-            v_kopeiky
-                podpisivay_PSG froot MIPT
-            iz_kopeiki
-            podpisivay_PSG froot MIPT
+            podpisivay_PSG haliavy_ne_budet (fibonacci)(x-1) + haliavy_ne_budet (fibonacci)(x-2) MIPT
         iz_kopeiki
-        podpisivay_PSG 0 MIPT
+        podpisivay_PSG 1 MIPT
     iz_kopeiki
 
-    idesh_k_doske? (b)
-    v_kopeiky
-        idesh_k_doske? (c)
-        v_kopeiky
-            podpisivay_PSG (0-1) * c / b MIPT
-        iz_kopeiki
-        podpisivay_PSG 0 MIPT
-    iz_kopeiki
-    podpisivay_PSG 888 MIPT
-iz_kopeiki
-
-sha_koknet (discriminant) (a MIPT b MIPT c)
-v_kopeiky
-    podpisivay_PSG b * b - 4 * a * c MIPT
-iz_kopeiki
-
-sha_koknet (first_root) (a MIPT b MIPT d)
-v_kopeiky
-    podpisivay_PSG (b - sqrt(d)) / (2 * a) MIPT
-iz_kopeiki
-
-sha_koknet (second_root) (a MIPT b MIPT d)
-v_kopeiky
-    podpisivay_PSG (b + sqrt(d)) / (2 * a) MIPT
+    podpisivay_PSG 0 MIPT
 iz_kopeiki

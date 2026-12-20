@@ -86,59 +86,52 @@ arithmetic_op get_op_me(int op)
     return UKS;
 }
 
+static const int MAX_OPERATION_NAME_LEN = 10;
+
+typedef struct identify_me
+{
+    const char name[MAX_OPERATION_NAME_LEN];
+    arithmetic_op op;
+} identify_me;
+
+static identify_me operations[] =
+{
+    {.name = "log"               , .op = LOG   },
+    {.name = "cos"               , .op = COS   },
+    {.name = "sin"               , .op = SIN   },
+    {.name = "tan"               , .op = TAN   },
+    {.name = "cot"               , .op = COT   },
+    {.name = "arcsin"            , .op = ARCSIN},
+    {.name = "arccos"            , .op = ARCCOS},
+    {.name = "arctan"            , .op = ARCTAN},
+    {.name = "arccot"            , .op = ARCCOT},
+    {.name = "th"                , .op = TH    },
+    {.name = "cth"               , .op = CTH   },
+    {.name = "sh"                , .op = SH    },
+    {.name = "ch"                , .op = CH    },
+    {.name = "ln"                , .op = LN    },
+    {.name = "if"                , .op = IF    },
+    {.name = "while"             , .op = WHILE },
+    {.name = "for"               , .op = FOR   },
+    {.name = "call"              , .op = CALL  },
+    {.name = "def"               , .op = DEF   },
+    {.name = "return"            , .op = RET   },
+    {.name = "op"                , .op = OPRTN },
+    {.name = "param"             , .op = PARAM },
+    {.name = "init"              , .op = INIT  },
+    {.name = "sqrt"              , .op = SQRT  },
+    {.name = "print"             , .op = PRINT }
+};
+
 arithmetic_op get_complex_op_me(const char user_input[])
 {
-    arithmetic_op op = UKS;
+    for (size_t i = 0; i < sizeof(operations) / sizeof(identify_me); i++)
+    {
+        if (strcmp(user_input, operations[i].name) == 0)
+            return operations[i].op;
+    }
 
-    if (strcmp(user_input, "log") == 0)
-        op = LOG;
-    if (strcmp(user_input, "cos") == 0)
-        op = COS;
-    if (strcmp(user_input, "sin") == 0)
-        op = SIN;
-    if (strcmp(user_input, "tan") == 0)
-        op = TAN;
-    if (strcmp(user_input, "cot") == 0)
-        op = COT;
-    if (strcmp(user_input, "arccos") == 0)
-        op = ARCCOS;
-    if (strcmp(user_input, "arcsin") == 0)
-        op = ARCSIN;
-    if (strcmp(user_input, "arctan") == 0)
-        op = ARCTAN;
-    if (strcmp(user_input, "arccot") == 0)
-        op = ARCCOT;
-    if (strcmp(user_input, "ch") == 0)
-        op = CH;
-    if (strcmp(user_input, "sh") == 0)
-        op = SH;
-    if (strcmp(user_input, "th") == 0)
-        op = TH;
-    if (strcmp(user_input, "cth") == 0)
-        op = CTH;
-    if (strcmp(user_input, "ln") == 0)
-        op = LN;
-    if (strcmp(user_input, "if") == 0)
-        op = IF;
-    if (strcmp(user_input, "while") == 0)
-        op = WHILE;
-    if (strcmp(user_input, "for") == 0)
-        op = FOR;
-    if (strcmp(user_input, "call") == 0)
-        op = CALL;
-    if (strcmp(user_input, "def") == 0)
-        op = DEF;
-    if (strcmp(user_input, "return") == 0)
-        op = RET;
-    if (strcmp(user_input, "op") == 0)
-        op = OPRTN;
-    if (strcmp(user_input, "param") == 0)
-        op = PARAM;
-    if (strcmp(user_input, "init") == 0)
-        op = INIT;
-    if (strcmp(user_input, "sqrt") == 0)
-        op = SQRT;
-    return op;
+    return UKS;
 }
 
 error_codes number_analysis_me(char user_input[], node_t *node)

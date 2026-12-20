@@ -44,6 +44,7 @@ typedef enum arithmetic_op
     PARAM  = 33,
     INIT   = 34,
     SQRT   = 35,
+    PRINT  = 36,
     UKS = 666
 } arithmetic_op;
 

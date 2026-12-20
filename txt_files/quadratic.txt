@@ -2,7 +2,7 @@ sha_koknet (main) ()
 v_kopeiky
     otchislit a = 1 MIPT
     otchislit b = 0 MIPT
-    otchislit c = 0-4 MIPT
+    otchislit c = 4 MIPT
 
     idesh_k_doske? (a)
     v_kopeiky

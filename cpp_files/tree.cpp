@@ -2,66 +2,56 @@
 #include "../h_files/dsl.h"
 #include "../h_files/tree.h"
 
+static const int MAX_OPERATION_NAME_LEN = 50;
+
+typedef struct identify
+{
+    const char name[MAX_OPERATION_NAME_LEN];
+    arithmetic_op op;
+} identify;
+
+static identify operations[] =
+{
+    {.name = "log"               , .op = LOG   },
+    {.name = "cos"               , .op = COS   },
+    {.name = "sin"               , .op = SIN   },
+    {.name = "tan"               , .op = TAN   },
+    {.name = "cot"               , .op = COT   },
+    {.name = "arcsin"            , .op = ARCSIN},
+    {.name = "arccos"            , .op = ARCCOS},
+    {.name = "arctan"            , .op = ARCTAN},
+    {.name = "arccot"            , .op = ARCCOT},
+    {.name = "th"                , .op = TH    },
+    {.name = "cth"               , .op = CTH   },
+    {.name = "sh"                , .op = SH    },
+    {.name = "ch"                , .op = CH    },
+    {.name = "ln"                , .op = LN    },
+    {.name = "idesh_k_doske?"    , .op = IF    },
+    {.name = "poka_stepyxa"      , .op = WHILE },
+    {.name = "bespredelny_monstr", . op = FOR  },
+    {.name = "haliavy_ne_budet"  , .op = CALL  },
+    {.name = "sha_koknet"        , .op = DEF   },
+    {.name = "podpisivay_PSG"    , .op = RET   },
+    {.name = "op"                , .op = OPRTN },
+    {.name = "param"             , .op = PARAM },
+    {.name = "otchislit"         , .op = INIT  },
+    {.name = "MIPT"              , .op = END   },
+    {.name = "v_kopeiky"         , .op = FIGOBR},
+    {.name = "iz_kopeiki"         , .op = FIGCBR},
+    {.name = "sqrt"              , .op = SQRT  },
+    {.name = "print"             , .op = PRINT }
+};
+
 arithmetic_op get_complex_op(const char user_input[])
 {
-    arithmetic_op op = UKS;
+    for (size_t i = 0; i < sizeof(operations) / sizeof(identify); i++)
+    {
+        if (strcmp(user_input, operations[i].name) == 0)
+            return operations[i].op;
+    }
 
-    if (strcmp(user_input, "log") == 0)
-        op = LOG;
-    if (strcmp(user_input, "cos") == 0)
-        op = COS;
-    if (strcmp(user_input, "sin") == 0)
-        op = SIN;
-    if (strcmp(user_input, "tan") == 0)
-        op = TAN;
-    if (strcmp(user_input, "cot") == 0)
-        op = COT;
-    if (strcmp(user_input, "arccos") == 0)
-        op = ARCCOS;
-    if (strcmp(user_input, "arcsin") == 0)
-        op = ARCSIN;
-    if (strcmp(user_input, "arctan") == 0)
-        op = ARCTAN;
-    if (strcmp(user_input, "arccot") == 0)
-        op = ARCCOT;
-    if (strcmp(user_input, "ch") == 0)
-        op = CH;
-    if (strcmp(user_input, "sh") == 0)
-        op = SH;
-    if (strcmp(user_input, "th") == 0)
-        op = TH;
-    if (strcmp(user_input, "cth") == 0)
-        op = CTH;
-    if (strcmp(user_input, "ln") == 0)
-        op = LN;
-    if (strcmp(user_input, "idesh_k_doske?") == 0)
-        op = IF;
-    if (strcmp(user_input, "poka_stepyxa") == 0)
-        op = WHILE;
-    if (strcmp(user_input, "bespredelny_monstr") == 0)
-        op = FOR;
-    if (strcmp(user_input, "haliavy_ne_budet") == 0)
-        op = CALL;
-    if (strcmp(user_input, "sha_koknet") == 0)
-        op = DEF;
-    if (strcmp(user_input, "podpisivay_PSG") == 0)
-        op = RET;
-    if (strcmp(user_input, "op") == 0)
-        op = OPRTN;
-    if (strcmp(user_input, "param") == 0)
-        op = PARAM;
-    if (strcmp(user_input, "otchislit") == 0)
-        op = INIT;
-    if (strcmp(user_input, "MIPT") == 0)
-        op = END;
-    if (strcmp(user_input, "v_kopeiky") == 0)
-        op = FIGOBR;
-    if (strcmp(user_input, "iz_kopeiki") == 0)
-        op = FIGCBR;
-    if (strcmp(user_input, "sqrt") == 0)
-        op = SQRT;
-    return op;
-}
+    return UKS;
+} // TODO массив структур: имя слова, номер слова, по этому массиву делаем поиск: 0.линейный , а потом бинарный
 
 bool is_op(const token_t *tokens, int idx, arithmetic_op op)
 {

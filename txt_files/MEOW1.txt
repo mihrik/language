@@ -31,7 +31,7 @@ node7 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
 
 node6 -> node8 [color="BLACK", penwidth=1];
 node8 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "7"; ]
+  label = "5"; ]
 
 node5 -> node9 [color="BLACK", penwidth=1];
 node9 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";

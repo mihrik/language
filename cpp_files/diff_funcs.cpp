@@ -36,6 +36,7 @@ double calculations (node_t *root, double x_meaning)
         case END   :
         case FIGCBR:
         case FIGOBR:
+        case PRINT :
         case IF    :
         case WHILE :
         case FOR   :
@@ -188,6 +189,7 @@ node_t * differentiate_op(const node_t *node, int var)
         case SQRT  :
         case OBR   :
         case CBR   :
+        case PRINT :
         case FIGCBR:
         case FIGOBR:
         case IF    :
@@ -469,6 +471,7 @@ void simplify_operation(node_t **node, int *changes, bool *error)
         case TH    :
         case CTH   :
         case COT   :
+        case PRINT :
         case ASSGN :
         case WHILE :
         case FOR   :
@@ -588,6 +591,7 @@ void similar_ops(node_t **node, int *changes, bool *error)
         case ARCCOT:
         case TH    :
         case SH    :
+        case PRINT :
         case CH    :
         case CTH   :
         case LN    :

@@ -129,7 +129,7 @@ int get_arsign(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
 
     return 1;
 }
-
+// TODO 2 прохода и избавиться от '_'
 int get_string(const char code[], size_t *idx, token_t *tokens, int *tokens_idx)
 {
     char *buffer = NULL;
@@ -260,7 +260,5 @@ void free_tokens(token_t *tokens, size_t size)
 
     free(tokens);
 }
-
-token_
 
 #undef SKIP_
