@@ -867,7 +867,7 @@ void create_log(const char code[], token_t *tokens)
     fclose(fp);
 }
 
-int find_bad_token(token_t *tokens)
+int find_bad_token(token_t *tokens, size_t len)
 {
     int i = 0;
     while (tokens[i].has_error != true)

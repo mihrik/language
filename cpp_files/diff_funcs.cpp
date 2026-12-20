@@ -30,23 +30,7 @@ double calculations (node_t *root, double x_meaning)
         case CTH   : return 1 / tanh(eval_equation(root->left_child, x_meaning));
         case LN    : return log(eval_equation(root->left_child, x_meaning));
         case SQRT  : return pow(eval_equation(root->left_child, x_meaning), 0.5);
-        case ASSGN :
-        case OBR   :
-        case CBR   :
-        case END   :
-        case FIGCBR:
-        case FIGOBR:
-        case PRINT :
-        case IF    :
-        case WHILE :
-        case FOR   :
-        case OPRTN :
-        case DEF   :
-        case PARAM :
-        case CALL  :
-        case RET   :
-        case INIT  :
-        case UKS   : return NAN;
+        default    : return NAN;
     }
 
     return 0;
@@ -185,25 +169,7 @@ node_t * differentiate_op(const node_t *node, int var)
         case CH    : return diff_ch(node, var);
         case TH    : return diff_th(node, var);
         case CTH   : return diff_cth(node, var);
-        case LN    :
-        case SQRT  :
-        case OBR   :
-        case CBR   :
-        case PRINT :
-        case FIGCBR:
-        case FIGOBR:
-        case IF    :
-        case DEF   :
-        case CALL  :
-        case WHILE :
-        case FOR   :
-        case RET   :
-        case END   :
-        case PARAM :
-        case ASSGN :
-        case OPRTN :
-        case INIT  :
-        case UKS   : return NULL;
+        default    : return NULL;
     }
 
     return NULL;
@@ -456,37 +422,8 @@ void simplify_operation(node_t **node, int *changes, bool *error)
 
             simplify_log(node, changes); break;
         }
-        case COS   :
-        case LN    :
-        case SIN   :
-        case TAN   :
-        case ARCCOS:
-        case ARCSIN:
-        case SQRT  :
-        case RET   :
-        case ARCTAN:
-        case ARCCOT:
-        case SH    :
-        case CH    :
-        case TH    :
-        case CTH   :
-        case COT   :
-        case PRINT :
-        case ASSGN :
-        case WHILE :
-        case FOR   :
-        case PARAM :
-        case IF    :
-        case CBR   :
-        case OBR   :
-        case DEF   :
-        case CALL  :
-        case FIGOBR:
-        case INIT  :
-        case FIGCBR:
-        case END   :
-        case OPRTN : break;
         case UKS   : *error = true;
+        default: break;
     }
 }
 
@@ -580,38 +517,8 @@ void similar_ops(node_t **node, int *changes, bool *error)
 
             SUBSTITUTE_TO_(pow(num1, num2));
         }
-        case COS   :
-        case SIN   :
-        case TAN   :
-        case COT   :
-        case ARCCOS:
-        case SQRT  :
-        case ARCSIN:
-        case ARCTAN:
-        case ARCCOT:
-        case TH    :
-        case SH    :
-        case PRINT :
-        case CH    :
-        case CTH   :
-        case LN    :
-        case LOG   :
-        case OPRTN :
-        case ASSGN :
-        case IF    :
-        case FOR   :
-        case RET   :
-        case WHILE :
-        case OBR   :
-        case CBR   :
-        case FIGCBR:
-        case PARAM :
-        case FIGOBR:
-        case END   :
-        case INIT  :
-        case DEF   :
-        case CALL  : return;
         case UKS   : *error = true;
+        default: break;
     }
 }
 

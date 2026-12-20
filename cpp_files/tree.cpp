@@ -33,7 +33,7 @@ static identify operations[] =
     {.name = "ответ"                     , .op = PRINT },
     {.name = "идешь"                     , .op = GO    },
     {.name = "к"                         , .op = TO    },
-    {.name = "доске"                     , .op = BOARD },
+    {.name = "доске?"                     , .op = BOARD },
     {.name = "халявы"                    , .op = HALVA },
     {.name = "не"                        , .op = NOT   },
     {.name = "будет"                     , .op = WILL  },

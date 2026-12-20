@@ -318,7 +318,7 @@ bool get_unary_minus(node_t *node, token_t *tokens, token_t *final_tokens, size_
 // TODO structs match
 bool get_complex_token(node_t *node, token_t *tokens, token_t *final_tokens, size_t *i, size_t *j, size_t len)
 {
-    if (node->type == VAR)
+    if (node->type == OP)
     {
         if (MATCH_THREE(GO, TO, BOARD, IF) == true)
             return true;
