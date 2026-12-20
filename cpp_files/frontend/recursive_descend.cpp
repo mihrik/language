@@ -63,6 +63,17 @@
     rd->idx++;\
 }
 
+#define GET_PRINT_(...) {\
+    if (!is_op(rd->tokens, rd->idx, PRINT))\
+    {\
+        __VA_ARGS__\
+        PRINT_COLOR(EXTRA_RED_, "ОТСУТСТВИЕ PRINT\n");\
+        return syntax_error(rd);\
+    }\
+    rd->idx++;\
+}
+
+
 node_t * get_tree(recursive_descend_t *rd)
 {
     node_t * node = get_def(rd);
@@ -107,11 +118,17 @@ node_t * get_statement(recursive_descend_t *rd)
         return _OP(_RET(expr), NULL);
     }
 
-    if (is_op(rd->tokens, rd->idx, PRINT))
+    node = get_print(rd);
+    if (node != NULL)
     {
-        rd->idx++;
-        GET_END_()
-        return _OP(_PRINT, NULL);
+        GET_END_(tree_dtor(node);)
+        node->right_child = get_statement(rd);
+        if (rd->has_error)
+        {
+            tree_dtor(node);
+            return NULL;
+        }
+        return node;
     }
 
     node = get_while(rd);
@@ -131,6 +148,31 @@ node_t * get_statement(recursive_descend_t *rd)
     return node;
 }
 
+node_t * get_print(recursive_descend_t *rd)
+{
+    node_t *to_print = NULL;
+
+    if (is_op(rd->tokens, rd->idx, PRINT))
+    {
+        rd->idx++;
+        GET_OBR_()
+
+        to_print = get_add_sub(rd);
+        if (to_print == NULL)
+        {
+            PRINT_COLOR(EXTRA_RED_, "ЧТО ПЕЧАТАТЬ?\n");
+            return syntax_error(rd);
+        }
+
+        GET_CBR_()
+
+        node_t *print = _OP(_PRINT(to_print), NULL);
+
+        return print;
+    }
+
+    return NULL;
+}
 
 node_t * get_call(recursive_descend_t *rd)
 {

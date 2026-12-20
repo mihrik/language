@@ -23,55 +23,55 @@ node5 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
 
 node5 -> node6 [color="BLACK", penwidth=1];
 node6 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "="; ]
-
-node6 -> node7 [color="BLACK", penwidth=1];
-node7 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "x"; ]
-
-node6 -> node8 [color="BLACK", penwidth=1];
-node8 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "5"; ]
-
-node5 -> node9 [color="BLACK", penwidth=1];
-node9 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
   label = "op"; ]
 
-node9 -> node10 [color="BLACK", penwidth=1];
+node6 -> node7 [color="BLACK", penwidth=1];
+node7 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "="; ]
+
+node7 -> node8 [color="BLACK", penwidth=1];
+node8 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+  label = "i"; ]
+
+node7 -> node9 [color="BLACK", penwidth=1];
+node9 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "1"; ]
+
+node6 -> node10 [color="BLACK", penwidth=1];
 node10 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "return"; ]
+  label = "while"; ]
 
 node10 -> node11 [color="BLACK", penwidth=1];
 node11 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "op"; ]
+  label = "-"; ]
 
 node11 -> node12 [color="BLACK", penwidth=1];
-node12 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "call"; ]
+node12 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "7"; ]
 
-node12 -> node13 [color="BLACK", penwidth=1];
+node11 -> node13 [color="BLACK", penwidth=1];
 node13 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "fibonacci"; ]
+  label = "i"; ]
 
-node12 -> node14 [color="BLACK", penwidth=1];
+node10 -> node14 [color="BLACK", penwidth=1];
 node14 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "param"; ]
+  label = "op"; ]
 
 node14 -> node15 [color="BLACK", penwidth=1];
-node15 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "x"; ]
-
-node1 -> node16 [color="BLACK", penwidth=1];
-node16 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+node15 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
   label = "op"; ]
+
+node15 -> node16 [color="BLACK", penwidth=1];
+node16 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "print"; ]
 
 node16 -> node17 [color="BLACK", penwidth=1];
 node17 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "def"; ]
+  label = "op"; ]
 
 node17 -> node18 [color="BLACK", penwidth=1];
 node18 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "op"; ]
+  label = "call"; ]
 
 node18 -> node19 [color="BLACK", penwidth=1];
 node19 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
@@ -83,130 +83,190 @@ node20 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
 
 node20 -> node21 [color="BLACK", penwidth=1];
 node21 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "x"; ]
+  label = "i"; ]
 
-node17 -> node22 [color="BLACK", penwidth=1];
+node14 -> node22 [color="BLACK", penwidth=1];
 node22 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
   label = "op"; ]
 
 node22 -> node23 [color="BLACK", penwidth=1];
 node23 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "if"; ]
+  label = "="; ]
 
 node23 -> node24 [color="BLACK", penwidth=1];
 node24 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "x"; ]
+  label = "i"; ]
 
 node23 -> node25 [color="BLACK", penwidth=1];
 node25 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "op"; ]
+  label = "+"; ]
 
 node25 -> node26 [color="BLACK", penwidth=1];
-node26 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "if"; ]
+node26 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+  label = "i"; ]
 
-node26 -> node27 [color="BLACK", penwidth=1];
-node27 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "-"; ]
-
-node27 -> node28 [color="BLACK", penwidth=1];
-node28 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "x"; ]
-
-node27 -> node29 [color="BLACK", penwidth=1];
-node29 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+node25 -> node27 [color="BLACK", penwidth=1];
+node27 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
   label = "1"; ]
 
-node26 -> node30 [color="BLACK", penwidth=1];
-node30 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+node5 -> node28 [color="BLACK", penwidth=1];
+node28 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
   label = "op"; ]
 
-node30 -> node31 [color="BLACK", penwidth=1];
-node31 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+node28 -> node29 [color="BLACK", penwidth=1];
+node29 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
   label = "return"; ]
+
+node29 -> node30 [color="BLACK", penwidth=1];
+node30 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "0"; ]
+
+node1 -> node31 [color="BLACK", penwidth=1];
+node31 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "op"; ]
 
 node31 -> node32 [color="BLACK", penwidth=1];
 node32 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "+"; ]
+  label = "def"; ]
 
 node32 -> node33 [color="BLACK", penwidth=1];
 node33 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
   label = "op"; ]
 
 node33 -> node34 [color="BLACK", penwidth=1];
-node34 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "call"; ]
-
-node34 -> node35 [color="BLACK", penwidth=1];
-node35 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+node34 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
   label = "fibonacci"; ]
 
-node34 -> node36 [color="BLACK", penwidth=1];
-node36 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+node33 -> node35 [color="BLACK", penwidth=1];
+node35 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
   label = "param"; ]
 
-node36 -> node37 [color="BLACK", penwidth=1];
-node37 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "-"; ]
-
-node37 -> node38 [color="BLACK", penwidth=1];
-node38 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+node35 -> node36 [color="BLACK", penwidth=1];
+node36 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
   label = "x"; ]
 
-node37 -> node39 [color="BLACK", penwidth=1];
-node39 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "1"; ]
+node32 -> node37 [color="BLACK", penwidth=1];
+node37 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "op"; ]
 
-node32 -> node40 [color="BLACK", penwidth=1];
+node37 -> node38 [color="BLACK", penwidth=1];
+node38 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "if"; ]
+
+node38 -> node39 [color="BLACK", penwidth=1];
+node39 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+  label = "x"; ]
+
+node38 -> node40 [color="BLACK", penwidth=1];
 node40 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
   label = "op"; ]
 
 node40 -> node41 [color="BLACK", penwidth=1];
 node41 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "call"; ]
+  label = "if"; ]
 
 node41 -> node42 [color="BLACK", penwidth=1];
-node42 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "fibonacci"; ]
-
-node41 -> node43 [color="BLACK", penwidth=1];
-node43 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "param"; ]
-
-node43 -> node44 [color="BLACK", penwidth=1];
-node44 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+node42 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
   label = "-"; ]
 
-node44 -> node45 [color="BLACK", penwidth=1];
-node45 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+node42 -> node43 [color="BLACK", penwidth=1];
+node43 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
   label = "x"; ]
 
-node44 -> node46 [color="BLACK", penwidth=1];
-node46 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "2"; ]
+node42 -> node44 [color="BLACK", penwidth=1];
+node44 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "1"; ]
 
-node25 -> node47 [color="BLACK", penwidth=1];
-node47 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+node41 -> node45 [color="BLACK", penwidth=1];
+node45 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
   label = "op"; ]
+
+node45 -> node46 [color="BLACK", penwidth=1];
+node46 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "return"; ]
+
+node46 -> node47 [color="BLACK", penwidth=1];
+node47 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "+"; ]
 
 node47 -> node48 [color="BLACK", penwidth=1];
 node48 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "return"; ]
-
-node48 -> node49 [color="BLACK", penwidth=1];
-node49 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "1"; ]
-
-node22 -> node50 [color="BLACK", penwidth=1];
-node50 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
   label = "op"; ]
 
-node50 -> node51 [color="BLACK", penwidth=1];
+node48 -> node49 [color="BLACK", penwidth=1];
+node49 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "call"; ]
+
+node49 -> node50 [color="BLACK", penwidth=1];
+node50 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+  label = "fibonacci"; ]
+
+node49 -> node51 [color="BLACK", penwidth=1];
 node51 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "return"; ]
+  label = "param"; ]
 
 node51 -> node52 [color="BLACK", penwidth=1];
-node52 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+node52 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "-"; ]
+
+node52 -> node53 [color="BLACK", penwidth=1];
+node53 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+  label = "x"; ]
+
+node52 -> node54 [color="BLACK", penwidth=1];
+node54 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "1"; ]
+
+node47 -> node55 [color="BLACK", penwidth=1];
+node55 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "op"; ]
+
+node55 -> node56 [color="BLACK", penwidth=1];
+node56 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "call"; ]
+
+node56 -> node57 [color="BLACK", penwidth=1];
+node57 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+  label = "fibonacci"; ]
+
+node56 -> node58 [color="BLACK", penwidth=1];
+node58 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "param"; ]
+
+node58 -> node59 [color="BLACK", penwidth=1];
+node59 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "-"; ]
+
+node59 -> node60 [color="BLACK", penwidth=1];
+node60 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+  label = "x"; ]
+
+node59 -> node61 [color="BLACK", penwidth=1];
+node61 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "2"; ]
+
+node40 -> node62 [color="BLACK", penwidth=1];
+node62 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "op"; ]
+
+node62 -> node63 [color="BLACK", penwidth=1];
+node63 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "return"; ]
+
+node63 -> node64 [color="BLACK", penwidth=1];
+node64 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "1"; ]
+
+node37 -> node65 [color="BLACK", penwidth=1];
+node65 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "op"; ]
+
+node65 -> node66 [color="BLACK", penwidth=1];
+node66 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "return"; ]
+
+node66 -> node67 [color="BLACK", penwidth=1];
+node67 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
   label = "0"; ]
 
 }

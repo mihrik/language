@@ -30,7 +30,7 @@ int main(int argc, const char * const argv[])
     }
 
     fp = fopen("txt_files/program.asm", "w");
-    fprintf(fp, "CALL func%d\nOUT\nHLT\n", main_id);
+    fprintf(fp, "CALL func%d\nHLT\n", main_id);
     int frame_size = 0;
     translate(fp, node, &frame_size, NULL);
 

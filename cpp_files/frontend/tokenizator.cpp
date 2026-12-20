@@ -261,4 +261,44 @@ void free_tokens(token_t *tokens, size_t size)
     free(tokens);
 }
 
+token_t * second_pass(token_t *tokens, size_t len)
+{
+    token_t * final_tokens = (token_t *) calloc(len + 1, sizeof(token_t));
+    if (final_tokens == NULL)
+        return NULL;
+
+    for (size_t i = 0; i <= len; i++)
+    {
+        if (tokens[i].node != NULL)
+        {
+            node_t *node = tokens[i].node;
+            if (is_op(node) && node->value.op == SUB)
+            {
+                if (i > 0)
+                {
+                    node_t *prev_node = tokens[i-1].node;
+                    if (is_op(prev_node) && prev_node->value.op == ASSGN)
+                    {
+                        if (i < len)
+                        {
+                            node_t *next_node = tokens[i+1].node;
+                            if (is_num(next_node))
+                            {
+                                final_tokens[i].node = _NUM(-next_node->value.number);
+                                i++;
+                                final_tokens[i].start_idx = tokens[i].start_idx;
+                                final_tokens[i+1].end_idx   = tokens[i+1].end_idx;
+                                continue;
+                            }
+                        }
+                    }
+                }
+            }
+            final_tokens[i].node = _COPY(tokens[i].node);
+            final_tokens[i].start_idx = tokens[i].start_idx;
+            final_tokens[i].end_idx = tokens[i].end_idx;
+        }
+    }
+}
+
 #undef SKIP_

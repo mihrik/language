@@ -20,7 +20,7 @@
 #define _ARCCOT(node1)      node_ctor(ARCCOT, OP, (node1), (_NUM(0)))
 #define _ARCTAN(node1)      node_ctor(ARCTAN, OP, (node1), (_NUM(0)))
 #define _SQRT(node1)        node_ctor(SQRT, OP, (node1), (_NUM(0)))
-#define _PRINT              node_ctor(PRINT, OP, NULL, NULL)
+#define _PRINT(node1)       node_ctor(PRINT, OP, (node1), NULL)
 #define _NUM(val)           node_ctor((val), NUM, NULL, NULL)
 #define _VAR(val)           node_ctor((val), VAR, NULL, NULL)
 #define _SST(val)           node_ctor((val), SST, NULL, NULL)
@@ -29,6 +29,7 @@
 #define _CL                 copy_node(node->left_child, NULL)
 #define _CR                 copy_node(node->right_child, NULL)
 #define _CN                 copy_node(root, NULL)
+#define _COPY(node)         copy_node(node, NULL)
 #define _OP(node1, node2)   node_ctor(OPRTN, OP, (node1), (node2));
 #define _PARAM(node1, node2)node_ctor(PARAM, OP, (node1), (node2));
 #define _EQ(node1, node2)   node_ctor(ASSGN, OP, (node1), (node2));

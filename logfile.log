@@ -1,8 +1,11 @@
 sha_koknet (main) ()
 v_kopeiky
-    otchislit x = 5 MIPT
-    print
-    <<<podpisivay_PSG>>> haliavy_ne_budet (fibonacci)(x) MIPT
+    bespredelny_monstr(otchislit i = 1 MIPT 7 - i MIPT i = i + 1 MIPT)
+    <<<v_kopiky>>>
+        print (haliavy_ne_budet (fibonacci)(i)) MIPT
+    iz_kopeiki
+
+    podpisivay_PSG 0 MIPT
 iz_kopeiki
 
 sha_koknet (fibonacci)(x)
