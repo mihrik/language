@@ -27,5 +27,6 @@ bool is_common_bracket(int elem);
 bool is_figure_bracket(int elem);
 bool is_digit(int elem);
 void skip_comments(const char *code, size_t *idx);
+token_t * second_pass(token_t *tokens, size_t len);
 
 #endif

@@ -267,38 +267,41 @@ token_t * second_pass(token_t *tokens, size_t len)
     if (final_tokens == NULL)
         return NULL;
 
-    for (size_t i = 0; i <= len; i++)
+    for (size_t i = 0, j = 0; j <= len && i <= len; i++, j++)
     {
-        if (tokens[i].node != NULL)
+        if (tokens[j].node != NULL)
         {
-            node_t *node = tokens[i].node;
+            node_t *node = tokens[j].node;
             if (is_op(node) && node->value.op == SUB)
             {
-                if (i > 0)
+                if (j > 0)
                 {
-                    node_t *prev_node = tokens[i-1].node;
-                    if (is_op(prev_node) && prev_node->value.op == ASSGN)
+                    node_t *prev_node = tokens[j-1].node;
+                    if (is_op(prev_node) && (prev_node->value.op == ASSGN || prev_node->value.op == OBR))
                     {
-                        if (i < len)
+                        if (j < len)
                         {
-                            node_t *next_node = tokens[i+1].node;
+                            node_t *next_node = tokens[j+1].node;
                             if (is_num(next_node))
                             {
                                 final_tokens[i].node = _NUM(-next_node->value.number);
-                                i++;
-                                final_tokens[i].start_idx = tokens[i].start_idx;
-                                final_tokens[i+1].end_idx   = tokens[i+1].end_idx;
+                                final_tokens[i].start_idx = tokens[j].start_idx;
+                                final_tokens[i].end_idx   = tokens[j+1].end_idx;
+                                j++;
                                 continue;
                             }
                         }
                     }
                 }
             }
-            final_tokens[i].node = _COPY(tokens[i].node);
-            final_tokens[i].start_idx = tokens[i].start_idx;
-            final_tokens[i].end_idx = tokens[i].end_idx;
+            final_tokens[i].node = _COPY(tokens[j].node);
+            final_tokens[i].start_idx = tokens[j].start_idx;
+            final_tokens[i].end_idx = tokens[j].end_idx;
         }
     }
+
+    free_tokens(tokens, len + 1);
+    return final_tokens;
 }
 
 #undef SKIP_

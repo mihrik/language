@@ -49,6 +49,7 @@ int main(int argc, const char * const argv[])
         free(code);
         return -1;
     }
+    tokens = second_pass(tokens, strlen(code));
     rd.tokens = tokens;
 
     node_t * root = get_tree(&rd);

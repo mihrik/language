@@ -845,6 +845,7 @@ void create_log(const char code[], token_t *tokens)
             if (i == end_idx)
             {
                 fprintf(fp, ">>>");
+                break;
             }
             putc(code[i], fp);
         }
