@@ -261,7 +261,7 @@ void free_tokens(token_t *tokens, size_t size)
     free(tokens);
 }
 
-token_t * second_pass(token_t *tokens, const char code[], size_t len)
+token_t * second_pass(token_t *tokens, size_t len)
 {
     token_t * final_tokens = (token_t *) calloc(len + 1, sizeof(token_t));
     if (final_tokens == NULL)
@@ -274,7 +274,7 @@ token_t * second_pass(token_t *tokens, const char code[], size_t len)
             node_t *node = tokens[j].node;
             if (get_unary_minus(node, tokens, final_tokens, &i, &j, len) == true)
                 continue;
-            if (get_complex_token(code, node, tokens, final_tokens, &i, &j, len) == true)
+            if (get_complex_token(node, tokens, final_tokens, &i, &j, len) == true)
                 continue;
             final_tokens[i].node = _COPY(node);
             final_tokens[i].start_idx = tokens[j].start_idx;
@@ -313,54 +313,47 @@ bool get_unary_minus(node_t *node, token_t *tokens, token_t *final_tokens, size_
     return false;
 }
 
-#define MATCH_THREE(first_word, second_word, third_word, op) match_three_words(code, tokens, final_tokens, i, j, len, (first_word), (second_word), (third_word), (op))
-#define MATCH_TWO(first_word, second_word, op) match_two_words(code, tokens, final_tokens, i, j, len, (first_word), (second_word), (op))
-
-bool get_complex_token(const char code[], node_t *node, token_t *tokens, token_t *final_tokens, size_t *i, size_t *j, size_t len)
+#define MATCH_THREE(first_word, second_word, third_word, op) match_three_words(tokens, final_tokens, i, j, len, (first_word), (second_word), (third_word), (op))
+#define MATCH_TWO(first_word, second_word, op) match_two_words(tokens, final_tokens, i, j, len, (first_word), (second_word), (op))
+// TODO structs match
+bool get_complex_token(node_t *node, token_t *tokens, token_t *final_tokens, size_t *i, size_t *j, size_t len)
 {
     if (node->type == VAR)
     {
-        if (MATCH_THREE("идешь", "к", "доске?", IF) == true)
+        if (MATCH_THREE(GO, TO, BOARD, IF) == true)
             return true;
-        if (MATCH_THREE("халявы", "не", "будет", CALL) == true)
+        if (MATCH_THREE(HALVA, NOT, WILL, CALL) == true)
             return true;
-        if (MATCH_TWO("пока", "степуха", WHILE) == true)
+        if (MATCH_TWO(BYE, STEP, WHILE) == true)
             return true;
-        if (MATCH_TWO("беспредельный", "монстр", FOR) == true)
+        if (MATCH_TWO(UNCTRL, MONSTR, FOR) == true)
             return true;
-        if (MATCH_TWO("ща", "кокнет", DEF) == true)
+        if (MATCH_TWO(NOW, COCK, DEF) == true)
             return true;
-        if (MATCH_TWO("подписывай", "ПСЖ", RET) == true)
+        if (MATCH_TWO(SIGN, PSG, RET) == true)
             return true;
-        if (MATCH_TWO("в", "копейку", FIGOBR) == true)
+        if (MATCH_TWO(VV, KOPEIKU, FIGOBR) == true)
             return true;
-        if (MATCH_TWO("из", "копейки", FIGCBR) == true)
+        if (MATCH_TWO(IZ, KOPEIKI, FIGCBR) == true)
             return true;
-        if (MATCH_TWO("взять", "корень", FIGCBR) == true)
+        if (MATCH_TWO(TAKE, KOREN, SQRT) == true)
             return true;
-    }
+    } // TODO для каждого слова токен с номером, скеиваем последовательности чисел, КОНСТАНТЫ, снова ТАБЛЦИЦА ЗАМЕН, есть таблица - можем пройти в цикле
 
     return false;
 }
 
-bool match_three_words(const char code[], token_t *tokens, token_t *final_tokens, size_t *i, size_t *j, size_t len, const char *first_word, const char *second_word, const char *third_word, arithmetic_op op)
+bool match_three_words(token_t *tokens, token_t *final_tokens, size_t *i, size_t *j, size_t len, arithmetic_op first_op, arithmetic_op second_op, arithmetic_op third_op, arithmetic_op op)
 {
-    size_t start = tokens[*j].start_idx;
-    size_t end   = tokens[*j].end_idx;
-
-    if (strncmp(code + start, first_word, end-start) == 0 && end-start == strlen(first_word))
+    if (is_op(tokens, (int)*j, first_op))
     {
         if (*j < len && tokens[*j+1].node != NULL)
         {
-            start = tokens[*j+1].start_idx;
-            end = tokens[*j+1].end_idx;
-            if (strncmp(code + start, second_word, end-start) == 0 && end-start == strlen(second_word))
+            if (is_op(tokens, (int)(*j + 1), second_op))
             {
                 if (*j < len - 1 && tokens[*j+2].node != NULL)
                 {
-                    start = tokens[*j+2].start_idx;
-                    end = tokens[*j+2].end_idx;
-                    if (strncmp(code + start, third_word, end-start) == 0 && end-start == strlen(third_word))
+                    if (is_op(tokens, (int)(*j + 2), third_op))
                     {
                         final_tokens[*i].node = node_ctor(op, OP, NULL, NULL);
                         final_tokens[*i].start_idx = tokens[*j].start_idx;
@@ -376,18 +369,13 @@ bool match_three_words(const char code[], token_t *tokens, token_t *final_tokens
     return false;
 }
 
-bool match_two_words(const char code[], token_t *tokens, token_t *final_tokens, size_t *i, size_t *j, size_t len, const char *first_word, const char *second_word, arithmetic_op op)
+bool match_two_words(token_t *tokens, token_t *final_tokens, size_t *i, size_t *j, size_t len, arithmetic_op first_op, arithmetic_op second_op, arithmetic_op op)
 {
-    size_t start = tokens[*j].start_idx;
-    size_t end   = tokens[*j].end_idx;
-
-    if (strncmp(code + start, first_word, end-start) == 0 && end-start == strlen(first_word))
+    if (is_op(tokens, (int)*j, first_op))
     {
         if (*j < len && tokens[*j+1].node != NULL)
         {
-            start = tokens[*j+1].start_idx;
-            end = tokens[*j+1].end_idx;
-            if (strncmp(code + start, second_word, end-start) == 0 && end-start == strlen(second_word))
+            if (is_op(tokens, (int)(*j+1), second_op))
             {
                 final_tokens[*i].node = node_ctor(op, OP, NULL, NULL);
                 final_tokens[*i].start_idx = tokens[*j].start_idx;

@@ -27,11 +27,11 @@ bool is_common_bracket(int elem);
 bool is_figure_bracket(int elem);
 bool is_digit(int elem);
 void skip_comments(const char *code, size_t *idx);
-token_t * second_pass(token_t *tokens, const char code[], size_t len);
-bool get_complex_token(const char code[], node_t *node, token_t *tokens, token_t *final_tokens, size_t *i, size_t *j, size_t len);
+token_t * second_pass(token_t *tokens, size_t len);
+bool get_complex_token(node_t *node, token_t *tokens, token_t *final_tokens, size_t *i, size_t *j, size_t len);
 bool get_unary_minus(node_t *node, token_t *tokens, token_t *final_tokens, size_t *i, size_t *j, size_t len);
-bool match_three_words(const char code[], token_t *tokens, token_t *final_tokens, size_t *i, size_t *j, size_t len, const char *first_word, const char *second_word, const char *third_word, arithmetic_op op);
-bool match_two_words(const char code[], token_t *tokens, token_t *final_tokens, size_t *i, size_t *j, size_t len, const char *first_word, const char *second_word, arithmetic_op op);
+bool match_three_words(token_t *tokens, token_t *final_tokens, size_t *i, size_t *j, size_t len, arithmetic_op first_op, arithmetic_op second_op, arithmetic_op third_op, arithmetic_op op);
+bool match_two_words(token_t *tokens, token_t *final_tokens, size_t *i, size_t *j, size_t len, arithmetic_op first_op, arithmetic_op second_op, arithmetic_op op);
 
 
 
