@@ -167,6 +167,7 @@ void translate_operation(FILE *fp, node_t *node, int *cycle_cnt, int *frame_size
         case MUL  : command = "MUL"; break;
         case DIV  : command = "DIV"; break;
         case SQRT : translate(fp, node->left_child, frame_size, id_equivalent); SQRT(); return;
+        case PRINT: OUT(); return;
         case PARAM:
         case OPRTN:
         {           translate(fp, node->left_child, frame_size, id_equivalent);

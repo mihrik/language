@@ -107,6 +107,13 @@ node_t * get_statement(recursive_descend_t *rd)
         return _OP(_RET(expr), NULL);
     }
 
+    if (is_op(rd->tokens, rd->idx, PRINT))
+    {
+        rd->idx++;
+        GET_END_()
+        return _OP(_PRINT, NULL);
+    }
+
     node = get_while(rd);
     if (node != NULL)
         return node;

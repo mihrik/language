@@ -1,9 +1,9 @@
 sha_koknet (main) ()
 v_kopeiky
     otchislit x = 5 MIPT
-
-    podpisivay_PSG haliavy_ne_budet (fibonacci)(x) MIPT
-<<<iz_kopeiki>>>
+    print
+    <<<podpisivay_PSG>>> haliavy_ne_budet (fibonacci)(x) MIPT
+iz_kopeiki
 
 sha_koknet (fibonacci)(x)
 v_kopeiky

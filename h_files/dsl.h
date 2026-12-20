@@ -20,7 +20,7 @@
 #define _ARCCOT(node1)      node_ctor(ARCCOT, OP, (node1), (_NUM(0)))
 #define _ARCTAN(node1)      node_ctor(ARCTAN, OP, (node1), (_NUM(0)))
 #define _SQRT(node1)        node_ctor(SQRT, OP, (node1), (_NUM(0)))
-#define _PRINT(node1)       node_ctor(PRINT, OP, (node1), (_NUM(0)))
+#define _PRINT              node_ctor(PRINT, OP, NULL, NULL)
 #define _NUM(val)           node_ctor((val), NUM, NULL, NULL)
 #define _VAR(val)           node_ctor((val), VAR, NULL, NULL)
 #define _SST(val)           node_ctor((val), SST, NULL, NULL)
