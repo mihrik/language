@@ -26,20 +26,12 @@ static identify operations[] =
     {.name = "sh"                , .op = SH    },
     {.name = "ch"                , .op = CH    },
     {.name = "ln"                , .op = LN    },
-    {.name = "idesh_k_doske?"    , .op = IF    },
-    {.name = "poka_stepyxa"      , .op = WHILE },
-    {.name = "bespredelny_monstr", . op = FOR  },
-    {.name = "haliavy_ne_budet"  , .op = CALL  },
-    {.name = "sha_koknet"        , .op = DEF   },
-    {.name = "podpisivay_PSG"    , .op = RET   },
     {.name = "op"                , .op = OPRTN },
     {.name = "param"             , .op = PARAM },
-    {.name = "otchislit"         , .op = INIT  },
-    {.name = "MIPT"              , .op = END   },
-    {.name = "v_kopeiky"         , .op = FIGOBR},
-    {.name = "iz_kopeiki"         , .op = FIGCBR},
-    {.name = "sqrt"              , .op = SQRT  },
-    {.name = "print"             , .op = PRINT }
+    {.name = "отчислить"         , .op = INIT  },
+    {.name = "МФТИ"              , .op = END   },
+    {.name = "взять корень"      , .op = SQRT  },
+    {.name = "ответ"             , .op = PRINT }
 };
 
 arithmetic_op get_complex_op(const char user_input[])

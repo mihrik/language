@@ -1,23 +1,23 @@
-sha_koknet (main) ()
-v_kopeiky
-    bespredelny_monstr(otchislit i = 1 MIPT 7 - i MIPT i = i + 1 MIPT)
-    v_kopeiky
-        print (haliavy_ne_budet (fibonacci)(i)) MIPT
-    iz_kopeiki
+ща кокнет (ФРКТ) ()
+в копейку
+    беспредельный монстр(отчислить И = 1 МФТИ 7 - И МФТИ И = И + 1 МФТИ)
+    в копейку
+        ответ(халявы не будет (Фибоначчи)(И)) МФТИ
+    из копейки
 
-    podpisivay_PSG 0 MIPT
-iz_kopeiki
+    подписывай ПСЖ 0 МФТИ
+из копейки
 
-sha_koknet (fibonacci)(x)
-v_kopeiky
-    idesh_k_doske? (x)
-    v_kopeiky
-        idesh_k_doske? (x - 1)
-        v_kopeiky
-            podpisivay_PSG haliavy_ne_budet (fibonacci)(x-1) + haliavy_ne_budet (fibonacci)(x-2) MIPT
-        iz_kopeiki
-        podpisivay_PSG 1 MIPT
-    iz_kopeiki
+ща кокнет (Фибоначчи)(икс)
+в копейку
+    идешь к доске? (икс)
+    в копейку
+        идешь к доске? (икс - 1)
+        в копейку
+            подписывай ПСЖ халявы не будет (Фибоначчи)(икс-1) + халявы не будет (Фибоначчи)(икс-2) МФТИ
+        из копейки
+        подписывай ПСЖ 1 МФТИ
+    из копейки
 
-    podpisivay_PSG 0 MIPT
-iz_kopeiki
+    подписывай ПСЖ 0 МФТИ
+из копейки

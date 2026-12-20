@@ -22,7 +22,7 @@ int main(int argc, const char * const argv[])
     read_equation_me(fp, &node, NULL, &table);
     fclose(fp);
 
-    int main_id = find_name(table, "main");
+    int main_id = find_name(table, "ФРКТ");
     if (main_id == -1)
     {
         PRINT_COLOR(EXTRA_RED_, "MAIN FUNC ABSENCE\n");

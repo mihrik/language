@@ -1,1 +1,1 @@
-op(def(op(main)(NULL))(op(print(-10)(NULL))(op(return(0)(NULL))(NULL))))(NULL)
+op(def(op(ФРКТ)(NULL))(op(op(=(И)(1))(while(-(7)(И))(op(op(print(op(call(Фибоначчи)(param(И)(NULL)))(NULL))(NULL))(NULL))(op(=(И)(+(И)(1)))(NULL)))))(op(return(0)(NULL))(NULL))))(op(def(op(Фибоначчи)(param(икс)(NULL)))(op(if(икс)(op(if(-(икс)(1))(op(return(+(op(call(Фибоначчи)(param(-(икс)(1))(NULL)))(NULL))(op(call(Фибоначчи)(param(-(икс)(2))(NULL)))(NULL)))(NULL))(NULL)))(op(return(1)(NULL))(NULL))))(op(return(0)(NULL))(NULL))))(NULL))
