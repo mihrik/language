@@ -827,12 +827,19 @@ node_t * syntax_error(recursive_descend_t *rd)
 void create_log(const char code[], token_t *tokens)
 {
     FILE *fp = fopen("logfile.log", "w");
+    size_t code_len = strlen(code);
 
-    token_t token = tokens[find_bad_token(tokens)];
-
+    int bad_token = find_bad_token(tokens, code_len + 1);
+    if (bad_token < 0)
+    {
+        PRINT_COLOR(EXTRA_RED_, "Код ошибки не отмечен\n");
+        fclose(fp);
+        return;
+    }
+    token_t token = tokens[bad_token];
     size_t start_idx = token.start_idx;
     size_t end_idx   = token.end_idx;
-    size_t code_len = strlen(code);
+
 
     if (end_idx != 0 || start_idx != 0)
     {
@@ -869,11 +876,13 @@ void create_log(const char code[], token_t *tokens)
 
 int find_bad_token(token_t *tokens, size_t len)
 {
-    int i = 0;
-    while (tokens[i].has_error != true)
-        i++;
+    for (size_t i = 0; i < len; i++)
+    {
+        if (tokens[i].has_error)
+            return (int)i;
+    }
 
-    return i;
+    return -1;
 }
 
 void free_table(name_table_t *table)
